@@ -19,13 +19,13 @@ const menus = ref<IMenu[]>([]);
 
 onMounted(() => {
   if (authStore.hasPermissions(['users:module'])) {
-    menus.value.push({ name: 'Users', path: '/administrator/users', icon: 'i-fa-solid:address-card' });
+    menus.value.push({ name: 'Users', path: '/administrator/users', icon: 'i-fa-light:address-card' });
   }
   if (authStore.hasPermissions(['roles:module'])) {
-    menus.value.push({ name: 'Roles', path: '/administrator/roles', icon: 'i-fa-solid:user-gear' });
+    menus.value.push({ name: 'Roles', path: '/administrator/roles', icon: 'i-fa-light:user-gear' });
   }
   if (authStore.hasPermissions(['audit-logs:module'])) {
-    menus.value.push({ name: 'Audit Logs', path: '/administrator/audit-logs', icon: 'i-fa-solid:file-magnifying-glass' });
+    menus.value.push({ name: 'Audit Logs', path: '/administrator/audit-logs', icon: 'i-fa-light:file-magnifying-glass' });
   }
 });
 </script>

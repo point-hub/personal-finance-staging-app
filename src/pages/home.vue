@@ -15,8 +15,10 @@ const authStore = useAuthStore();
 const menus = ref<IMenu[]>([]);
 
 onMounted(() => {
-  if (authStore.hasPermissions(['administrator:module'])) { menus.value.push({ name: 'Administrator', path: '/administrator', icon: 'i-fa-solid:folder-gear' }); }
-  if (authStore.hasPermissions(['master:module'])) { menus.value.push({ name: 'Master', path: '/master', icon: 'i-fa-solid:address-card' }); }
+  if (authStore.hasPermissions(['administrator:module'])) { menus.value.push({ name: 'Administrator', path: '/administrator', icon: 'i-fa-light:folder-gear' }); }
+  if (authStore.hasPermissions(['master:module'])) { menus.value.push({ name: 'Master', path: '/master', icon: 'i-fa-light:address-card' }); }
+  if (authStore.hasPermissions(['finance:module'])) { menus.value.push({ name: 'Finance', path: '/finance', icon: 'i-fa-light:money-check-dollar-pen' }); }
+  if (authStore.hasPermissions(['accounting:module'])) { menus.value.push({ name: 'Accounting', path: '/accounting', icon: 'i-fa-light:balance-scale' }); }
   // make:module home
 });
 </script>

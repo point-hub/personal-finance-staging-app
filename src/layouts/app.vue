@@ -84,7 +84,6 @@ onMounted(() => {
     const administratorMenu = {
       name: 'Administrator',
       submenu: [] as Array<{ name: string; path: string }>,
-
     };
 
     if (authStore.hasPermission('users:module')) { administratorMenu.submenu?.push({ name: 'Users', path: '/administrator/users' }); }
@@ -98,14 +97,39 @@ onMounted(() => {
     const masterMenu = {
       name: 'Master',
       submenu: [] as Array<{ name: string; path: string }>,
-      separator: true,
     };
     if (authStore.hasPermission('master:supplier-groups:module')) { masterMenu.submenu?.push({ name: 'Supplier Groups', path: '/master/supplier-groups' }); }
     if (authStore.hasPermission('master:suppliers:module')) { masterMenu.submenu?.push({ name: 'Suppliers', path: '/master/suppliers' }); }
+    if (authStore.hasPermission('master:customer-groups:module')) { masterMenu.submenu?.push({ name: 'Customer Groups', path: '/master/customer-groups' }); }
+    if (authStore.hasPermission('master:customers:module')) { masterMenu.submenu?.push({ name: 'Customers', path: '/master/customers' }); }
+    if (authStore.hasPermission('master:chart-of-accounts:module')) { masterMenu.submenu?.push({ name: 'Chart of Accounts', path: '/master/chart-of-accounts' }); }
+    if (authStore.hasPermission('master:allocations:module')) { masterMenu.submenu?.push({ name: 'Allocations', path: '/master/allocations' }); }
     // make:module sidebar:master
     appMenu.value[0]?.menu?.push(masterMenu);
   }
 
+  if (authStore.hasPermission('finance:module')) {
+    const financeMenu = {
+      name: 'Finance',
+      submenu: [] as Array<{ name: string; path: string }>,
+    };
+    if (authStore.hasPermission('finance:cash-payments:module')) { financeMenu.submenu?.push({ name: 'Cash Payments', path: '/finance/cash-payments' }); }
+    if (authStore.hasPermission('finance:bank-payments:module')) { financeMenu.submenu?.push({ name: 'Bank Payments', path: '/finance/bank-payments' }); }
+    if (authStore.hasPermission('finance:bank-report:module')) { financeMenu.submenu?.push({ name: 'Bank Report', path: '/finance/bank-report' }); }
+    if (authStore.hasPermission('finance:cash-report:module')) { financeMenu.submenu?.push({ name: 'Cash Report', path: '/finance/cash-report' }); }
+    if (authStore.hasPermission('finance:allocation-report:module')) { financeMenu.submenu?.push({ name: 'Allocation Report', path: '/finance/allocation-report' }); }
+    // make:module sidebar:finance
+    appMenu.value[0]?.menu?.push(financeMenu);
+  }
+  if (authStore.hasPermission('accounting:module')) {
+    const accountingMenu = {
+      name: 'Accounting',
+      submenu: [] as Array<{ name: string; path: string }>,
+    };
+    if (authStore.hasPermission('accounting:general-ledger:module')) { accountingMenu.submenu?.push({ name: 'General Ledger', path: '/accounting/general-ledger' }); }
+    // make:module sidebar:accounting
+    appMenu.value[0]?.menu?.push(accountingMenu);
+  }
   // make:module sidebar
 });
 </script>

@@ -1,0 +1,23 @@
+<script setup lang="ts">
+import { useRoute } from 'vue-router';
+
+import AppBreadcrumb, { type IBreadcrumb } from '@/components/app-breadcrumb.vue';
+
+const props = defineProps<{
+  identifier?: string
+}>();
+
+const route = useRoute();
+
+const breadcrumbs: IBreadcrumb[] = [
+  { name: 'Home', path: '/' },
+  { name: 'Finance', path: '/finance' },
+  { name: 'Bank Payments', path: '/finance/bank-payments' },
+  { name: props.identifier ?? String(route.params.id), path: `/finance/bank-payments/${route.params.id}` },
+  { name: 'Audits' },
+];
+</script>
+
+<template>
+  <app-breadcrumb :breadcrumbs="breadcrumbs" />
+</template>

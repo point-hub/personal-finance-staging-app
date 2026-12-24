@@ -5,6 +5,8 @@ import routesAccount from '@/pages/account/routes';
 import routesAdministrator from '@/pages/administrator/routes';
 import routesAuth from '@/pages/auth/routes';
 import routesMaster from '@/pages/master/routes';
+import routesFinance from '@/pages/finance/routes';
+import routesAccounting from '@/pages/accounting/routes';
 // make:module imports
 import { useAuthStore } from '@/stores/auth.store';
 
@@ -61,6 +63,8 @@ const router = createRouter({
             routesAccount,
             routesAdministrator,
             routesMaster,
+            routesFinance,
+            routesAccounting,
             // make:module routes
           ],
         },

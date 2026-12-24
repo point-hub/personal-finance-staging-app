@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watchEffect } from 'vue';
+import { onMounted, ref } from 'vue';
 
 import { getPermissionsApi } from '@/api/administrator/permissions/get.api';
 
@@ -7,18 +7,15 @@ import { type IForm } from './form';
 
 const data = defineModel<IForm>('data', { required: true });
 
-watchEffect(() => {
-  if (!Array.isArray(data.value.permissions)) {
-    data.value.permissions = [];
-  }
-});
-
+// The action is the LAST segment: "master:suppliers:read" -> "master:suppliers" + "read"
 const toResourceActions = (list: { name: string }[]) => {
   const result: Record<string, string[]> = {};
 
   for (const { name } of list) {
-    const [resource, action] = name.split(':');
-    if (!resource || !action) continue;
+    const index = name.lastIndexOf(':');
+    const resource = name.slice(0, index);
+    const action = name.slice(index + 1);
+    if (index < 1 || !action) continue;
 
     result[resource] ??= [];
     if (!result[resource].includes(action)) {
@@ -26,19 +23,69 @@ const toResourceActions = (list: { name: string }[]) => {
     }
   }
 
+  const ORDER = ['module', 'read', 'create', 'update', 'delete', 'approval'];
+  const rank = (action: string) => {
+    const i = ORDER.indexOf(action);
+    return i === -1 ? ORDER.length : i; // unknown actions go last
+  };
+
+  for (const actions of Object.values(result)) {
+    actions.sort((a, b) => rank(a) - rank(b));
+  }
+
   return result;
 };
+
+const GROUPS = [
+  {
+    label: 'Master',
+    resources: {
+      'master': 'Menu Master',
+      'master:supplier-groups': 'Supplier Groups',
+      'master:suppliers': 'Suppliers',
+      'master:customer-groups': 'Customer Groups',
+      'master:customers': 'Customers',
+      'master:allocations': 'Allocations',
+      'master:chart-of-accounts': 'Chart of Accounts',
+    },
+  },
+  {
+    label: 'Finance',
+    resources: {
+      'finance': 'Menu Finance',
+      'finance:bank-payments': 'Bank Payments',
+      'finance:cash-payments': 'Cash Payments',
+      'finance:bank-report': 'Bank Report',
+      'finance:cash-report': 'Cash Report',
+      'finance:allocation-report': 'Allocation Report',
+    },
+  },
+  {
+    label: 'Accounting',
+    resources: {
+      'accounting': 'Menu Accounting',
+      'accounting:general-ledger': 'General Ledger',
+    },
+  },
+  {
+    label: 'Administrator',
+    resources: {
+      'administrator': 'Menu Administrator',
+      'users': 'Users',
+      'roles': 'Roles',
+      'audit-logs': 'Audit Logs',
+    },
+  },
+];
 
 const availablePermissions = ref<Record<string, string[]>>({});
 
 const hasPermission = (resource: string, action: string) => {
-  return data.value.permissions?.includes(`${resource}:${action}`);
+  return !!data.value.permissions?.includes(`${resource}:${action}`);
 };
 
 onMounted(async () => {
-  const response = await getPermissionsApi({
-    sort: 'name',
-  });
+  const response = await getPermissionsApi();
   availablePermissions.value = toResourceActions(response.data);
 });
 </script>
@@ -47,85 +94,29 @@ onMounted(async () => {
   <base-card title="Permissions">
     <BaseTabGroup as="div" class="dark:bg-slate-800">
       <BaseTabList class="tablist">
-        <BaseTab as="template" v-slot="{ selected }">
-          <a class="tab" :class="{ 'border-b-2 !border-slate-500': selected }">
-            Master
-          </a>
-        </BaseTab>
-        <BaseTab as="template" v-slot="{ selected }">
-          <a class="tab" :class="{ 'border-b-2 !border-slate-500': selected }">
-            Administrator
+        <BaseTab v-for="group in GROUPS" :key="group.label" as="template" v-slot="{ selected }">
+          <a href="javascript:void(0)" class="tab" :class="{ 'border-b-2 !border-slate-500': selected }">
+            {{ group.label }}
           </a>
         </BaseTab>
       </BaseTabList>
+
       <BaseTabPanels class="flex-1 text-sm p-4">
-        <!-- MASTER -->
-        <BaseTabPanel>
+        <BaseTabPanel v-for="group in GROUPS" :key="group.label">
           <div class="flex flex-col gap-4">
-            <div v-if="availablePermissions.master" class="flex flex-col lg:flex-row lg:gap-8">
-              <p class="uppercase font-bold lg:w-48">Menu Master</p>
-              <div v-for="action in availablePermissions.master" :key="action">
-                <base-checkbox
-                  class="uppercase"
-                  :text="action"
-                  :model-value="hasPermission('master', action)"
-                  disabled
-                />
+            <template v-for="(label, resource) in group.resources" :key="resource">
+              <div v-if="availablePermissions[resource]" class="flex flex-col lg:flex-row lg:gap-8">
+                <p class="uppercase font-bold lg:w-48">{{ label }}</p>
+                <div v-for="action in availablePermissions[resource]" :key="action">
+                  <base-checkbox
+                    class="uppercase"
+                    :text="action"
+                    :model-value="hasPermission(resource, action)"
+                    disabled
+                  />
+                </div>
               </div>
-            </div>
-
-            <div v-if="availablePermissions.users" class="flex flex-col lg:flex-row lg:gap-8">
-              <p class="uppercase font-bold lg:w-48">Users</p>
-              <div v-for="action in availablePermissions.users" :key="action">
-                <base-checkbox
-                  class="uppercase"
-                  :text="action"
-                  :model-value="hasPermission('users', action)"
-                  disabled
-                />
-              </div>
-            </div>
-
-            <div v-if="availablePermissions.roles" class="flex flex-col lg:flex-row lg:gap-8">
-              <p class="uppercase font-bold lg:w-48">Roles</p>
-              <div v-for="action in availablePermissions.roles" :key="action">
-                <base-checkbox
-                  class="uppercase"
-                  :text="action"
-                  :model-value="hasPermission('roles', action)"
-                  disabled
-                />
-              </div>
-            </div>
-          </div>
-        </BaseTabPanel>
-
-        <!-- ADMINISTRATOR -->
-        <BaseTabPanel>
-          <div class="flex flex-col gap-4">
-            <div v-if="availablePermissions.administrator" class="flex flex-col lg:flex-row lg:gap-8">
-              <p class="uppercase font-bold lg:w-48">Menu Administrator</p>
-              <div v-for="action in availablePermissions.administrator" :key="action">
-                <base-checkbox
-                  class="uppercase"
-                  :text="action"
-                  :model-value="hasPermission('administrator', action)"
-                  disabled
-                />
-              </div>
-            </div>
-
-            <div v-if="availablePermissions['audit-logs']" class="flex flex-col lg:flex-row lg:gap-8">
-              <p class="uppercase font-bold lg:w-48">Audit Logs</p>
-              <div v-for="action in availablePermissions['audit-logs']" :key="action">
-                <base-checkbox
-                  class="uppercase"
-                  :text="action"
-                  :model-value="hasPermission('audit-logs', action)"
-                  disabled
-                />
-              </div>
-            </div>
+            </template>
           </div>
         </BaseTabPanel>
       </BaseTabPanels>
