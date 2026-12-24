@@ -1,0 +1,3 @@
+if (authStore.hasPermissions(['[group_name][l-]:[module_names][l-]:module'])) {
+  menus.value.push({ name: '[module_names][t]', path: '/[group_name][l-]/[module_names][l-]', icon: 'i-fa-solid:books' });
+}

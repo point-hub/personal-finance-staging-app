@@ -1,0 +1,17 @@
+<script setup lang="ts">
+import type { I[group_name][p][module_name][p]Response } from '@/api/[group_name][l-]/[module_names][l-]/find-by-id.api';
+
+defineProps<{
+  data?: I[group_name][p][module_name][p]Response,
+}>();
+</script>
+
+<template>
+  <base-card title="Notes">
+    <div class="flex flex-col gap-2">
+      <base-textarea :min-height="128" :value="data?.notes" />
+    </div>
+  </base-card>
+</template>
+
+<style scoped lang="postcss"></style>

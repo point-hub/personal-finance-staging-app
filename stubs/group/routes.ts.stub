@@ -1,0 +1,13 @@
+// make:module imports
+
+export default {
+  path: '[group_name][l-]',
+  children: [
+    {
+      path: '',
+      component: () => import('./index.vue'),
+      meta: { requiresAuth: true },
+    },
+    // make:module routes
+  ],
+};

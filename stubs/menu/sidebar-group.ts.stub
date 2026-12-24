@@ -1,0 +1,9 @@
+if (authStore.hasPermission('[group_name][l-]:module')) {
+  const [group_name][c]Menu = {
+    name: '[group_name][t]',
+    submenu: [] as Array<{ name: string; path: string }>,
+    separator: true,
+  };
+  // make:module sidebar:[group_name][l-]
+  appMenu.value[0]?.menu?.push([group_name][c]Menu);
+}

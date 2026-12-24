@@ -1,0 +1,108 @@
+
+<script setup lang="ts">
+import { watchDebounced } from '@vueuse/core';
+import { computed, onMounted, ref } from 'vue';
+
+import { get[group_name][p][module_names][p]Api, type I[group_name][p][module_name][p]Data } from '@/api/[group_name][l-]/[module_names][l-]/get.api';
+import { useAbortController } from '@/composables/use-abort-controller';
+import { toast } from '@/toast';
+import { handleError, isRequestCanceled } from '@/utils/api';
+
+export interface IChoose[group_name][p][module_name][p]Option {
+  label: string;
+  value: string;
+}
+
+withDefaults(defineProps<{
+  disabled?: boolean;
+  readonly?: boolean;
+  border?: string;
+  placeholder?: string;
+  paddingless?: boolean;
+}>(), {
+  placeholder: 'Select',
+});
+
+const emit = defineEmits<{
+  select: [option: IChoose[group_name][p][module_name][p]Option | undefined];
+}>();
+
+const model = defineModel<string | null>();
+const errors = defineModel<string[]>('errors');
+const search = defineModel<string>('search', { default: '' });
+
+const [group_name][c][module_names][c] = ref<I[group_name][p][module_name][p]Data[]>([]);
+const isLoading = ref(false);
+
+const options = computed<IChoose[group_name][p][module_name][p]Option[]>(() =>
+  [group_name][c][module_names][c].value.map(([group_name][c][module_name][c]) => ({
+    label: [group_name][c][module_name][c].name,
+    value: [group_name][c][module_name][c]._id,
+  })),
+);
+
+const { create } = useAbortController();
+
+const fetch[group_name][p][module_names][p] = async () => {
+  const signal = create();
+
+  try {
+    isLoading.value = true;
+
+    const response = await get[group_name][p][module_names][p]Api(
+      {
+        search: {
+          name: search.value,
+        },
+        page: 1,
+        page_size: 100,
+      },
+      signal,
+    );
+
+    [group_name][c][module_names][c].value = response.data;
+  } catch (error) {
+    if (isRequestCanceled(error)) return;
+
+    const errorResponse = handleError(error);
+
+    toast(errorResponse.message ?? 'Failed to load [module_names][l]', {
+      color: 'danger',
+    });
+  } finally {
+    if (!signal.aborted) {
+      isLoading.value = false;
+    }
+  }
+};
+
+onMounted(fetch[group_name][p][module_names][p]);
+
+watchDebounced(
+  search,
+  () => fetch[group_name][p][module_names][p](),
+  {
+    debounce: 500,
+    maxWait: 1000,
+  },
+);
+</script>
+
+<template>
+  <base-choosen
+    v-model="model"
+    v-model:search="search"
+    title="[group_name][p] [module_names][p]"
+    :placeholder="placeholder"
+    :options="options"
+    :errors="errors"
+    :disabled="disabled || isLoading"
+    :readonly="readonly"
+    :paddingless="paddingless"
+    :border="border"
+    :is-loading="isLoading"
+    @select="emit('select', $event)"
+  />
+</template>
+
+<style scoped lang="postcss"></style>

@@ -1,0 +1,33 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+
+import AppMenu, { type IMenu } from '@/components/app-layouts/app-menu.vue';
+import { useAuthStore } from '@/stores/auth.store';
+
+const breadcrumbs = [
+  {
+    name: 'Home',
+    path: '/',
+  },
+  {
+    name: 'Master',
+  },
+];
+
+const authStore = useAuthStore();
+const menus = ref<IMenu[]>([]);
+
+onMounted(() => {
+  if (authStore.hasPermissions(['master:supplier-groups:module'])) {
+    menus.value.push({ name: 'Supplier Groups', path: '/master/supplier-groups', icon: 'i-fa-solid:books' });
+  }
+  if (authStore.hasPermissions(['master:suppliers:module'])) {
+    menus.value.push({ name: 'Suppliers', path: '/master/suppliers', icon: 'i-fa-solid:books' });
+  }
+  // make:module menus
+});
+</script>
+
+<template>
+  <app-menu :breadcrumbs="breadcrumbs" :menus="menus" />
+</template>

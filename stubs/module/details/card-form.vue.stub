@@ -1,0 +1,18 @@
+<script setup lang="ts">
+import type { I[group_name][p][module_name][p]Response } from '@/api/[group_name][l-]/[module_names][l-]/find-by-id.api';
+
+defineProps<{
+  data?: I[group_name][p][module_name][p]Response,
+}>();
+</script>
+
+<template>
+  <base-card title="[group_name][t] [module_name][t]">
+    <div class="flex flex-col gap-4">
+      <base-input layout="horizontal" label="Code" readonly :model-value="data?.code" border="full" />
+      <base-input layout="horizontal" label="Name" readonly :model-value="data?.name" border="full" />
+    </div>
+  </base-card>
+</template>
+
+<style scoped lang="postcss"></style>

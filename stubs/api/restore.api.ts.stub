@@ -1,0 +1,20 @@
+import { apiRequest } from '@/utils/api';
+
+export interface IResponse {
+  matched_count: string
+  modified_count: string
+}
+
+export interface IPayload {
+  reason?: string
+}
+
+export const restore[group_name][p][module_name][p]Api = async (_id: string, payload: IPayload, idempotencyKey: string): Promise<IResponse> => {
+  const response = await apiRequest.post(`/v1/[group_name][l-]/[module_names][l-]/${_id}/restore`, payload, {
+    headers: {
+      'Idempotency-Key': idempotencyKey,
+    },
+  });
+
+  return response.data;
+};

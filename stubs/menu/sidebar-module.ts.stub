@@ -1,0 +1,1 @@
+if (authStore.hasPermission('[module_names][l-]:module')) { appMenu.value[0]?.menu?.push({ name: '[module_names][t]', path: '/[module_names][l-]' }); }

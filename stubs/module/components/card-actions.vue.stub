@@ -1,0 +1,119 @@
+<script setup lang="ts">
+import { ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import { archive[group_name][p][module_name][p]Api } from '@/api/[group_name][l-]/[module_names][l-]/archive.api';
+import { delete[group_name][p][module_name][p]Api } from '@/api/[group_name][l-]/[module_names][l-]/delete.api';
+import type { I[group_name][p][module_name][p]Response } from '@/api/[group_name][l-]/[module_names][l-]/find-by-id.api';
+import { restore[group_name][p][module_name][p]Api } from '@/api/[group_name][l-]/[module_names][l-]/restore.api';
+import BaseActionModal from '@/components/base-action-modal.vue';
+import { useAuthStore } from '@/stores/auth.store';
+
+const emit = defineEmits(['archived', 'restored']);
+
+const authStore = useAuthStore();
+const route = useRoute();
+const router = useRouter();
+const archiveModalRef = ref();
+const restoreModalRef = ref();
+const deleteModalRef = ref();
+const [group_name][c][module_name][c] = defineModel<I[group_name][p][module_name][p]Response>('data');
+
+/**
+ * Opens the archive confirmation modal for a specific [group_name][c][module_name][c].
+ */
+const onArchiveModal = () => {
+  archiveModalRef.value.toggleModal({
+    _id: [group_name][c][module_name][c].value?._id,
+    label: [group_name][c][module_name][c].value?.code,
+  });
+};
+
+/**
+ * Opens the restore confirmation modal for the current [group_name][c][module_name][c].
+ */
+const onRestoreModal = () => {
+  restoreModalRef.value.toggleModal({
+    _id: [group_name][c][module_name][c].value?._id,
+    label: [group_name][c][module_name][c].value?.code,
+  });
+};
+
+/**
+ * Opens the delete confirmation modal for the current [group_name][c][module_name][c].
+ */
+const onDeleteModal = () => {
+  deleteModalRef.value.toggleModal({
+    _id: [group_name][c][module_name][c].value?._id,
+    label: [group_name][c][module_name][c].value?.code,
+  });
+};
+
+/**
+ * After a successful delete the role no longer exists, so go back to the list.
+ */
+const onDeleted = async () => {
+  await router.push('/[group_name][l-]/[module_names][l-]');
+};
+</script>
+
+<template>
+  <base-action-modal
+    ref="archiveModalRef"
+    type="archive"
+    entity-name="[group_name][t] [module_names][t]"
+    :api="archive[group_name][p][module_name][p]Api"
+    @done="emit('archived')"
+  />
+  <base-action-modal
+    ref="restoreModalRef"
+    type="restore"
+    entity-name="[group_name][t] [module_names][t]"
+    :api="restore[group_name][p][module_name][p]Api"
+    @done="emit('restored')"
+  />
+  <base-action-modal
+    ref="deleteModalRef"
+    type="delete"
+    entity-name="[group_name][t] [module_names][t]"
+    :api="delete[group_name][p][module_name][p]Api"
+    require-password
+    @done="onDeleted"
+  />
+
+  <base-card class="py-3! gap-0!">
+    <div class="flex gap-2 overflow-auto scrollbar-hidden">
+      <router-link v-if="authStore.hasPermission('[group_name][l-]:[module_names][l-]:create')" :to="`/[group_name][l-]/[module_names][l-]/create`">
+        <base-button variant="filled" color="primary" size="sm" class="font-bold">
+          <base-icon icon="i-fa-solid:file-plus" /> CREATE
+        </base-button>
+      </router-link>
+      <router-link v-if="authStore.hasPermission('[group_name][l-]:[module_names][l-]:update') && [group_name][c][module_name][c]?._id" :to="`/[group_name][l-]/[module_names][l-]/${route.params.id}/edit`">
+        <base-button variant="filled" color="primary" size="sm" class="font-bold">
+          <base-icon icon="i-fa-solid:file-pen" /> EDIT
+        </base-button>
+      </router-link>
+      <router-link v-if="authStore.hasPermission('[group_name][l-]:[module_names][l-]:module')" :to="`/[group_name][l-]/[module_names][l-]/${route.params.id}/histories`">
+        <base-button variant="filled" color="primary" size="sm" class="font-bold">
+          <base-icon icon="i-fa-solid:rectangle-history-circle-user" /> HISTORIES
+        </base-button>
+      </router-link>
+      <router-link v-if="authStore.hasPermission('audit-logs:module')" :to="`/[group_name][l-]/[module_names][l-]/${route.params.id}/audits`">
+        <base-button variant="filled" color="primary" size="sm" class="font-bold">
+          <base-icon icon="i-fa-solid:file-magnifying-glass" /> AUDITS
+        </base-button>
+      </router-link>
+      <base-button v-if="authStore.hasPermission('[group_name][l-]:[module_names][l-]:delete') && [group_name][c][module_name][c]?._id" @click="onDeleteModal" variant="filled" color="primary" size="sm" class="font-bold">
+        <base-icon icon="i-fa-solid:trash-xmark" /> DELETE
+      </base-button>
+      <base-button v-if="authStore.hasPermission('[group_name][l-]:[module_names][l-]:update') && [group_name][c][module_name][c]?._id && ![group_name][c][module_name][c].is_archived" @click="onArchiveModal" variant="filled" color="primary" size="sm" class="font-bold">
+        <base-icon icon="i-fa-solid:box-archive" /> ARCHIVE
+      </base-button>
+      <base-button v-if="authStore.hasPermission('[group_name][l-]:[module_names][l-]:update') && [group_name][c][module_name][c]?._id && [group_name][c][module_name][c].is_archived" @click="onRestoreModal" variant="filled" color="primary" size="sm" class="font-bold">
+        <base-icon icon="i-fa-solid:box-arrow-up" /> RESTORE
+      </base-button>
+    </div>
+  </base-card>
+</template>
+
+<style scoped lang="postcss"></style>

@@ -1,0 +1,19 @@
+import { apiRequest } from '@/utils/api';
+
+import type { I[group_name][p][module_name][p] } from './types';
+
+export interface IResponse {
+  inserted_id: string
+}
+
+export type IPayload = Partial<I[group_name][p][module_name][p]>
+
+export const create[group_name][p][module_name][p]Api = async (payload: IPayload, idempotencyKey: string): Promise<IResponse> => {
+  const response = await apiRequest.post('/v1/[group_name][l-]/[module_names][l-]', payload, {
+    headers: {
+      'Idempotency-Key': idempotencyKey,
+    },
+  });
+
+  return response.data;
+};

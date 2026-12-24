@@ -1,0 +1,20 @@
+import type { IAuthUser } from '@/stores/auth.store';
+import { apiRequest } from '@/utils/api';
+
+import type { I[group_name][p][module_name][p] } from './types';
+
+export type I[group_name][p][module_name][p]Response = Omit<I[group_name][p][module_name][p],
+  | 'created_by_id'
+  | 'updated_by_id'
+> & {
+  created_by?: IAuthUser
+  updated_by?: IAuthUser
+}
+
+export const find[group_name][p][module_name][p]Api = async (_id: string, signal?: AbortSignal): Promise<I[group_name][p][module_name][p]Response> => {
+  const response = await apiRequest.get(`/v1/[group_name][l-]/[module_names][l-]/${_id}`, {
+    signal,
+  });
+
+  return response.data;
+};

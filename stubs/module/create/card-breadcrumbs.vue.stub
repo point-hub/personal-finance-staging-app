@@ -1,0 +1,14 @@
+<script setup lang="ts">
+import AppBreadcrumb, { type IBreadcrumb } from '@/components/app-breadcrumb.vue';
+
+const breadcrumbs: IBreadcrumb[] = [
+  { name: 'Home', path: '/' },
+  { name: '[group_name][t]', path: '/[group_name][l-]' }, // [if_group]
+  { name: '[module_names][t]', path: '/[group_name][l-]/[module_names][l-]' },
+  { name: 'Create' },
+];
+</script>
+
+<template>
+  <app-breadcrumb :breadcrumbs="breadcrumbs" />
+</template>

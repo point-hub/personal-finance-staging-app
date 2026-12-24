@@ -1,0 +1,40 @@
+export default {
+  path: '[module_names][l-]',
+  children: [
+    {
+      path: '',
+      component: () => import('./list/index.vue'),
+      meta: { requiresAuth: true, permissions: ['[group_name][l-]:[module_names][l-]:module'] },
+    },
+    {
+      path: 'create',
+      component: () => import('./create/index.vue'),
+      meta: { requiresAuth: true, permissions: ['[group_name][l-]:[module_names][l-]:module', '[group_name][l-]:[module_names][l-]:create'] },
+    },
+    {
+      path: ':id',
+      component: () => import('./details/index.vue'),
+      meta: { requiresAuth: true, permissions: ['[group_name][l-]:[module_names][l-]:module'] },
+    },
+    {
+      path: ':id/edit',
+      component: () => import('./edit/index.vue'),
+      meta: { requiresAuth: true, permissions: ['[group_name][l-]:[module_names][l-]:module', '[group_name][l-]:[module_names][l-]:update'] },
+    },
+    {
+      path: ':id/histories',
+      component: () => import('./histories/index.vue'),
+      meta: { requiresAuth: true, permissions: ['[group_name][l-]:[module_names][l-]:module'] },
+    },
+    {
+      path: ':id/audits',
+      component: () => import('./audits/index.vue'),
+      meta: { requiresAuth: true, permissions: ['[group_name][l-]:[module_names][l-]:module', 'audit-logs:module'] },
+    },
+    {
+      path: ':id/field-histories/:field',
+      component: () => import('./field-histories/index.vue'),
+      meta: { requiresAuth: true, permissions: ['[group_name][l-]:[module_names][l-]:module'] },
+    },
+  ],
+};

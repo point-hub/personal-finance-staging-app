@@ -1,0 +1,1 @@
+if (authStore.hasPermission('[group_name][l-]:[module_names][l-]:module')) { [group_name][c]Menu.submenu?.push({ name: '[module_names][t]', path: '/[group_name][l-]/[module_names][l-]' }); }

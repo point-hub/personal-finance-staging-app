@@ -1,0 +1,8 @@
+export const [group_name][u_]_[module_names][u_]_MODULE = {
+  NAME: '[group_name][l_]_[module_names][l_]',
+  SETTING_KEY: {
+    LIST_TABLE: '[group_name][l_]_[module_names][l_]_list_table',
+    AUDIT_TABLE: '[group_name][l_]_[module_names][l_]_audit_table',
+    HISTORY_TABLE: '[group_name][l_]_[module_names][l_]_history_table',
+  },
+} as const;

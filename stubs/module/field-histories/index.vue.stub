@@ -1,0 +1,25 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
+
+import { find[group_name][p][module_name][p]Api } from '@/api/[group_name][l-]/[module_names][l-]/find-by-id.api.ts';
+
+import CardBreadcrumbs from './card-breadcrumbs.vue';
+import CardTable from './card-table.vue';
+
+const route = useRoute();
+const [group_name][c][module_name][c] = ref();
+
+onMounted(async () => {
+  const response = await find[group_name][p][module_name][p]Api(route.params.id as string);
+
+  [group_name][c][module_name][c].value = response;
+});
+</script>
+
+<template>
+  <div class="content-container">
+    <card-breadcrumbs :identifier="`${[group_name][c][module_name][c]?.code}`" />
+    <card-table />
+  </div>
+</template>

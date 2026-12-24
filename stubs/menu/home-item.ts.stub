@@ -1,0 +1,1 @@
+if (authStore.hasPermissions(['[group_name][l-]:module'])) { menus.value.push({ name: '[group_name][t]', path: '/[group_name][l-]', icon: 'i-fa-solid:folder' }); }
