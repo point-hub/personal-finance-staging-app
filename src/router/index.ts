@@ -2,11 +2,11 @@ import { createRouter, createWebHistory } from 'vue-router';
 
 import authConfig from '@/config/auth';
 import routesAccount from '@/pages/account/routes';
+import routesAccounting from '@/pages/accounting/routes';
 import routesAdministrator from '@/pages/administrator/routes';
 import routesAuth from '@/pages/auth/routes';
-import routesMaster from '@/pages/master/routes';
 import routesFinance from '@/pages/finance/routes';
-import routesAccounting from '@/pages/accounting/routes';
+import routesMaster from '@/pages/master/routes';
 // make:module imports
 import { useAuthStore } from '@/stores/auth.store';
 

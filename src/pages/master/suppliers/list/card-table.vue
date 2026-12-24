@@ -250,6 +250,11 @@ watch(sort, async () => {
       <div class="flex gap-1">
         <router-link v-if="authStore.hasPermission('master:suppliers:create')" to="/master/suppliers/create">
           <base-button color="primary" shape="sharp" class="font-bold">
+            <base-icon class="i-lucide:tag" /> GROUPS
+          </base-button>
+        </router-link>
+        <router-link v-if="authStore.hasPermission('master:suppliers:create')" to="/master/suppliers/create">
+          <base-button color="primary" shape="sharp" class="font-bold">
             <base-icon class="i-lucide:square-plus" /> CREATE
           </base-button>
         </router-link>

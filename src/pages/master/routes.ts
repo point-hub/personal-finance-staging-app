@@ -1,9 +1,9 @@
-import supplierGroupRoutes from './supplier-groups/routes';
-import supplierRoutes from './suppliers/routes';
+import allocationRoutes from './allocations/routes';
+import chartOfAccountRoutes from './chart-of-accounts/routes';
 import customerGroupRoutes from './customer-groups/routes';
 import customerRoutes from './customers/routes';
-import chartOfAccountRoutes from './chart-of-accounts/routes';
-import allocationRoutes from './allocations/routes';
+import supplierGroupRoutes from './supplier-groups/routes';
+import supplierRoutes from './suppliers/routes';
 // make:module imports
 
 export default {

@@ -46,14 +46,17 @@ const toResourceActions = (list: { name: string }[]) => {
   return result;
 };
 
-const GROUPS = [
+type PermissionGroup = {
+  label: string
+  resources: Record<string, string>
+};
+
+const GROUPS: PermissionGroup[] = [
   {
     label: 'Master',
     resources: {
       'master': 'Menu Master',
-      'master:supplier-groups': 'Supplier Groups',
       'master:suppliers': 'Suppliers',
-      'master:customer-groups': 'Customer Groups',
       'master:customers': 'Customers',
       'master:allocations': 'Allocations',
       'master:chart-of-accounts': 'Chart of Accounts',

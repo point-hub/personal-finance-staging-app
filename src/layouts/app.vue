@@ -98,9 +98,7 @@ onMounted(() => {
       name: 'Master',
       submenu: [] as Array<{ name: string; path: string }>,
     };
-    if (authStore.hasPermission('master:supplier-groups:module')) { masterMenu.submenu?.push({ name: 'Supplier Groups', path: '/master/supplier-groups' }); }
     if (authStore.hasPermission('master:suppliers:module')) { masterMenu.submenu?.push({ name: 'Suppliers', path: '/master/suppliers' }); }
-    if (authStore.hasPermission('master:customer-groups:module')) { masterMenu.submenu?.push({ name: 'Customer Groups', path: '/master/customer-groups' }); }
     if (authStore.hasPermission('master:customers:module')) { masterMenu.submenu?.push({ name: 'Customers', path: '/master/customers' }); }
     if (authStore.hasPermission('master:chart-of-accounts:module')) { masterMenu.submenu?.push({ name: 'Chart of Accounts', path: '/master/chart-of-accounts' }); }
     if (authStore.hasPermission('master:allocations:module')) { masterMenu.submenu?.push({ name: 'Allocations', path: '/master/allocations' }); }
