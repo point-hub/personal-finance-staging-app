@@ -1,4 +1,4 @@
-export const FINANCE_ALLOCATION_REPORTS_MODULE = {
+export const FINANCE_ALLOCATION_REPORT_MODULE = {
   NAME: 'finance_allocation_reports',
   SETTING_KEY: {
     LIST_TABLE: 'finance_allocation_reports_list_table',

@@ -1,4 +1,4 @@
-export const ACCOUNTING_GENERAL_LEDGERS_MODULE = {
+export const ACCOUNTING_GENERAL_LEDGER_MODULE = {
   NAME: 'accounting_general_ledgers',
   SETTING_KEY: {
     LIST_TABLE: 'accounting_general_ledgers_list_table',

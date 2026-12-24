@@ -14,7 +14,7 @@ import { toast } from '@/toast';
 import { handleError } from '@/utils/api';
 import { formatDate } from '@/utils/date';
 
-import { ACCOUNTING_GENERAL_LEDGERS_MODULE } from '../constants';
+import { ACCOUNTING_GENERAL_LEDGER_MODULE } from '../constants';
 
 /**
  * Setup table columns and visibility state using the useTableSetting composable.
@@ -28,7 +28,7 @@ const {
   pageSizeOptions,
   resetTableSetting,
 } = useTableSetting({
-  settingKey: ACCOUNTING_GENERAL_LEDGERS_MODULE.SETTING_KEY.AUDIT_TABLE,
+  settingKey: ACCOUNTING_GENERAL_LEDGER_MODULE.SETTING_KEY.AUDIT_TABLE,
   columns: {
     created_at: { label: 'Updated at', isVisible: true, isSelectable: false },
     operation_id: { label: 'Operation ID', isVisible: true, isSelectable: false },

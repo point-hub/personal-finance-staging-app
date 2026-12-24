@@ -13,7 +13,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { toast } from '@/toast';
 import { handleError } from '@/utils/api';
 
-import { FINANCE_BANK_REPORTS_MODULE } from '../constants.js';
+import { FINANCE_BANK_REPORT_MODULE } from '../constants.js';
 
 /**
  * Setup table columns and visibility state using the useTableSetting composable.
@@ -30,7 +30,7 @@ const {
   resetTableSetting,
   loadSetting,
 } = useTableSetting({
-  settingKey: FINANCE_BANK_REPORTS_MODULE.SETTING_KEY.LIST_TABLE,
+  settingKey: FINANCE_BANK_REPORT_MODULE.SETTING_KEY.LIST_TABLE,
   columns: {
     code: { label: 'Code', isVisible: true, isSelectable: false },
     name: { label: 'Name', isVisible: true, isSelectable: true },

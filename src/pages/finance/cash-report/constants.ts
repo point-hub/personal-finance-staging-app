@@ -1,4 +1,4 @@
-export const FINANCE_CASH_REPORTS_MODULE = {
+export const FINANCE_CASH_REPORT_MODULE = {
   NAME: 'finance_cash_reports',
   SETTING_KEY: {
     LIST_TABLE: 'finance_cash_reports_list_table',

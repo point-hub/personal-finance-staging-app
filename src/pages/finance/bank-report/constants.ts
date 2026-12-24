@@ -1,4 +1,4 @@
-export const FINANCE_BANK_REPORTS_MODULE = {
+export const FINANCE_BANK_REPORT_MODULE = {
   NAME: 'finance_bank_reports',
   SETTING_KEY: {
     LIST_TABLE: 'finance_bank_reports_list_table',

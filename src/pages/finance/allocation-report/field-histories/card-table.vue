@@ -14,7 +14,7 @@ import { toast } from '@/toast';
 import { handleError } from '@/utils/api';
 import { formatDate } from '@/utils/date';
 
-import { FINANCE_ALLOCATION_REPORTS_MODULE } from '../constants';
+import { FINANCE_ALLOCATION_REPORT_MODULE } from '../constants';
 
 /**
  * Setup table columns and visibility state using the useTableSetting composable.
@@ -28,7 +28,7 @@ const {
   pageSizeOptions,
   resetTableSetting,
 } = useTableSetting({
-  settingKey: FINANCE_ALLOCATION_REPORTS_MODULE.SETTING_KEY.AUDIT_TABLE,
+  settingKey: FINANCE_ALLOCATION_REPORT_MODULE.SETTING_KEY.AUDIT_TABLE,
   columns: {
     created_at: { label: 'Updated at', isVisible: true, isSelectable: false },
     operation_id: { label: 'Operation ID', isVisible: true, isSelectable: false },

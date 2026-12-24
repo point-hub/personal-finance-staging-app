@@ -16,7 +16,7 @@ import { toast } from '@/toast';
 import { handleError } from '@/utils/api';
 import { formatDate } from '@/utils/date';
 
-import { FINANCE_CASH_REPORTS_MODULE } from '../constants';
+import { FINANCE_CASH_REPORT_MODULE } from '../constants';
 
 /**
  * Utilities for updating query parameters in the URL.
@@ -40,7 +40,7 @@ const {
   resetTableSetting,
   loadSetting,
 } = useTableSetting({
-  settingKey: FINANCE_CASH_REPORTS_MODULE.SETTING_KEY.HISTORY_TABLE,
+  settingKey: FINANCE_CASH_REPORT_MODULE.SETTING_KEY.HISTORY_TABLE,
   columns: {
     created_at: { label: 'Date', isVisible: true, isSelectable: false },
     actor_type: { label: 'Actor Type', isVisible: true, isSelectable: true },
