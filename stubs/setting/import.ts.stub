@@ -1,0 +1,1 @@
+import type { [group_name][u_]_[module_names][u_]_MODULE } from '@/pages/[group_name][l-]/[module_names][l-]/constants';

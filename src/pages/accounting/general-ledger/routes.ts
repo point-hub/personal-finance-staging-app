@@ -1,5 +1,5 @@
 export default {
-  path: 'general-ledgers',
+  path: 'general-ledger',
   children: [
     {
       path: '',

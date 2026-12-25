@@ -47,6 +47,7 @@ export default class MakeModule extends BaseCommand {
     this.copyStubs(path.join(stubDir, 'module'), moduleDir, name, group);
     this.registerRoute(names, groupDir);
     this.addSidebarMenu(names, groupDir);
+    this.addSetting(names, groupDir);
   }
 
   replacePlaceholders(text: string, name: string, group: string): string {
@@ -186,12 +187,12 @@ export default class MakeModule extends BaseCommand {
     console.info(file, 'has been updated');
   }
 
-  // Insert a menu stub above a marker, keeping the marker's indentation
-  insertStub(content: string, marker: string, stubName: string, names: string, groupDir: string): string | null {
+  // Insert a stub above a marker, keeping the marker's indentation
+  insertStub(content: string, marker: string, stubName: string, names: string, groupDir: string, stubFolder: string): string | null {
     const pattern = new RegExp(`^([ \\t]*)${marker}[ \\t]*\\r?$`, 'm');
     if (!pattern.test(content)) return null;
 
-    const stub = fs.readFileSync(path.join(stubDir, 'menu', stubName), 'utf-8').trimEnd();
+    const stub = fs.readFileSync(path.join(stubDir, stubFolder, stubName), 'utf-8').trimEnd();
     const block = this.replacePlaceholders(stub, this.toSingular(names), groupDir);
 
     return content.replace(pattern, (line, indent) => {
@@ -206,7 +207,7 @@ export default class MakeModule extends BaseCommand {
 
     if (content.includes(`path: '/${groupDir}/${names}'`)) return; // already listed
 
-    const updated = this.insertStub(content, '// make:module menus', 'index-item.ts.stub', names, groupDir);
+    const updated = this.insertStub(content, '// make:module menus', 'index-item.ts.stub', names, groupDir, 'menu');
 
     if (!updated) {
       console.error(Color.red(`Marker not found in ${file}, add the menu manually`));
@@ -229,13 +230,13 @@ export default class MakeModule extends BaseCommand {
     let updated: string | null;
 
     if (!groupDir) {
-      updated = this.insertStub(content, mainMarker, 'sidebar-module.ts.stub', names, groupDir);
+      updated = this.insertStub(content, mainMarker, 'sidebar-module.ts.stub', names, groupDir, 'menu');
     } else {
       // New group: add the group block first
       if (!content.includes(`const ${camelCase(groupDir)}Menu =`)) {
-        content = this.insertStub(content, mainMarker, 'sidebar-group.ts.stub', names, groupDir) ?? content;
+        content = this.insertStub(content, mainMarker, 'sidebar-group.ts.stub', names, groupDir, 'menu') ?? content;
       }
-      updated = this.insertStub(content, `${mainMarker}:${groupDir}`, 'sidebar-item.ts.stub', names, groupDir);
+      updated = this.insertStub(content, `${mainMarker}:${groupDir}`, 'sidebar-item.ts.stub', names, groupDir, 'menu');
     }
 
     if (!updated) {
@@ -254,7 +255,7 @@ export default class MakeModule extends BaseCommand {
 
     if (content.includes(`path: '/${groupDir}'`)) return; // already listed
 
-    const updated = this.insertStub(content, '// make:module home', 'home-item.ts.stub', names, groupDir);
+    const updated = this.insertStub(content, '// make:module home', 'home-item.ts.stub', names, groupDir, 'menu');
 
     if (!updated) {
       console.error(Color.red(`Marker not found in ${file}, add the menu manually`));
@@ -262,6 +263,27 @@ export default class MakeModule extends BaseCommand {
     }
 
     fs.writeFileSync(homePath, updated);
+    console.info(file, 'has been updated');
+  }
+
+  addSetting(names: string, groupDir: string): void {
+    // Change this to the real path of your settings type file
+    const settingPath = path.join(process.cwd(), 'src/api/settings/types.ts');
+    const file = path.relative(process.cwd(), settingPath);
+    const content = fs.readFileSync(settingPath, 'utf-8');
+
+    const importPath = path.posix.join('@/pages', groupDir, names, 'constants');
+    if (content.includes(`from '${importPath}'`)) return; // already registered
+
+    const withImport = this.insertStub(content, '// make:module imports', 'import.ts.stub', names, groupDir, 'setting');
+    const updated = withImport && this.insertStub(withImport, '// make:module settings', 'type.ts.stub', names, groupDir, 'setting');
+
+    if (!updated) {
+      console.error(Color.red(`Markers not found in ${file}, add the setting manually`));
+      return;
+    }
+
+    fs.writeFileSync(settingPath, updated);
     console.info(file, 'has been updated');
   }
 }

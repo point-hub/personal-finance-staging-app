@@ -115,7 +115,7 @@ const getFieldsSummary = async (page = 1) => {
     const response = await getFieldHistoriesApi({
       filter: {
         ...filter,
-        entity_type: 'examples',
+        entity_type: 'users',
         entity_id: route.params.id,
         field: route.params.field,
         created_at_from: formatDate(filter.created_at_from, { boundary: 'start-of-day' }),
