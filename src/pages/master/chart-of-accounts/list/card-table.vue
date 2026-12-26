@@ -33,9 +33,13 @@ const {
   settingKey: MASTER_CHART_OF_ACCOUNTS_MODULE.SETTING_KEY.LIST_TABLE,
   columns: {
     code: { label: 'Code', isVisible: true, isSelectable: false },
-    name: { label: 'Name', isVisible: true, isSelectable: true },
+    name: { label: 'Name', isVisible: true, isSelectable: false },
+    normal_balance: { label: 'Normal Balance', isVisible: true, isSelectable: true },
+    account_role: { label: 'Account Role', isVisible: true, isSelectable: true },
+    subledger: { label: 'Subledger', isVisible: true, isSelectable: true },
     notes: { label: 'Notes', isVisible: false, isSelectable: true },
-    is_archived: { label: 'Is Archived', isVisible: false, isSelectable: true },
+    approval_status: { label: 'Approval Status', isVisible: false, isSelectable: true },
+    is_archived: { label: 'Archived', isVisible: false, isSelectable: true },
   },
 });
 
@@ -54,6 +58,10 @@ const {
 } = useTableFilter({
   initialFilter: {
     is_archived: 'false',
+    normal_balance: '',
+    account_role: '',
+    subledger: '',
+    approval_status: '',
   },
   initialSearch: {
     all: '',
@@ -64,6 +72,10 @@ const {
   initialSortKeys: {
     code: 0,
     name: 0,
+    normal_balance: 0,
+    account_role: 0,
+    subledger: 0,
+    approval_status: 0,
     notes: 0,
     is_archived: 0,
   },
