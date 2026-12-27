@@ -13,6 +13,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { toast } from '@/toast';
 import { handleError } from '@/utils/api';
 
+import ChooseMasterSupplierGroup from '../components/choose-master-supplier-group.vue';
 import { MASTER_SUPPLIERS_MODULE } from '../constants.js';
 
 /**
@@ -58,6 +59,7 @@ const {
 } = useTableFilter({
   initialFilter: {
     is_archived: 'false',
+    group_id: '',
   },
   initialSearch: {
     all: '',
@@ -316,7 +318,7 @@ watch(sort, async () => {
               <base-input v-model="search.address" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
             </th>
             <th v-if="columns['group']?.isVisible">
-              <base-input v-model="search.group" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+              <choose-master-supplier-group v-model="filter.group_id" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
             </th>
             <th v-if="columns['notes']?.isVisible">
               <base-input v-model="search.notes" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
