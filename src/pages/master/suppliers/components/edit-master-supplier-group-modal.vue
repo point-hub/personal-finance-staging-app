@@ -17,12 +17,14 @@ const emit = defineEmits<{ done: [] }>();
 const modalRef = ref<InstanceType<typeof BaseFormModal>>();
 const id = ref('');
 const form = useForm();
+const idempotencyKey = ref();
 
 function open(group: IMasterSupplierGroupData & { code: string; notes?: string }) {
   if (modalRef.value?.isLoading) return;
   id.value = group._id;
   form.reset();
   form.setData({ name: group.name });
+  idempotencyKey.value = newIdempotencyKey();
   modalRef.value?.open();
 }
 
@@ -36,7 +38,7 @@ async function action() {
   }
 
   try {
-    await updateMasterSupplierGroupApi(id.value, { name }, newIdempotencyKey());
+    await updateMasterSupplierGroupApi(id.value, { name }, idempotencyKey.value);
   } catch (error) {
     const errorResponse = handleError(error);
     if (errorResponse.errors) {

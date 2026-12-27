@@ -327,10 +327,10 @@ defineExpose({
             <!-- MasterSuppliers fields rendered conditionally based on column visibility -->
             <td v-if="columns['name']?.isVisible">{{ masterSupplierGroup.name }}</td>
             <td class="flex">
-              <base-button v-i="authStore.hasPermission('master:supplisers:update')" @click="onEditModal(masterSupplierGroup)" class="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+              <base-button v-if="authStore.hasPermission('master:suppliers:update')" @click="onEditModal(masterSupplierGroup)" class="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
                 <base-icon class="text-sm!" icon="i-fa-solid:pencil-line"/>
               </base-button>
-              <base-button v-i="authStore.hasPermission('master:supplisers:delete')" @click="onDeleteModal(masterSupplierGroup._id, masterSupplierGroup.name)" class="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+              <base-button v-if="authStore.hasPermission('master:suppliers:delete')" @click="onDeleteModal(masterSupplierGroup._id, masterSupplierGroup.name)" class="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
                 <base-icon class="text-sm!" icon="i-fa-solid:trash"/>
               </base-button>
             </td>

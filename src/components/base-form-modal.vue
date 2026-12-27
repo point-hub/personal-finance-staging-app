@@ -34,10 +34,12 @@ async function submit() {
   try {
     await props.action();
     showModal.value = false;
+    setTimeout(() => {
+      isLoading.value = false;
+    }, 1000);
   } catch (error) {
     // keep the modal open so the input isn't lost
     errorMessage.value = error instanceof Error ? error.message : 'Could not save. Try again.';
-  } finally {
     isLoading.value = false;
   }
 }
