@@ -250,7 +250,7 @@ watch(sort, async () => {
 </script>
 
 <template>
-  <base-card title="Master Chart of Account">
+  <base-card title="Master Chart of Accounts">
     <div class="flex flex-col flex-col-reverse lg:flex-row gap-2 items-end lg:items-center justify-between mb-8">
       <div class="flex-1 w-full">
         <base-input v-model="search.all" placeholder="Search..." border="full" :readonly="isLoading">

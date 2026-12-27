@@ -2,6 +2,12 @@ export interface IMasterSupplier {
   _id: string
   code: string
   name: string
+  email?: string
+  phone?: string
+  address?: string
+  group?: {
+    name: string
+  }
   notes?: string
   is_archived: boolean
   created_at: string

@@ -96,7 +96,6 @@ watchDebounced(
     :placeholder="placeholder"
     :options="options"
     :errors="errors"
-    :disabled="disabled || isLoading"
     :readonly="readonly"
     :paddingless="paddingless"
     :border="border"
