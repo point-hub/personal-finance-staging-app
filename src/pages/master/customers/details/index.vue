@@ -11,6 +11,7 @@ import { handleError } from '@/utils/api';
 import CardActions from '../components/card-actions.vue';
 import CardBreadcrumbs from './card-breadcrumbs.vue';
 import CardForm from './card-form.vue';
+import CardGroup from './card-group.vue';
 import CardNotes from './card-notes.vue';
 
 const route = useRoute();
@@ -60,6 +61,7 @@ const onRestored = async () => {
     </base-card>
     <template v-else>
       <card-form v-model:data="form" />
+      <card-group v-model:data="form" />
       <card-notes v-model:data="form" />
     </template>
   </app-container>

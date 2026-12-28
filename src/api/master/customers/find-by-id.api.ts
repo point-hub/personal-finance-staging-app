@@ -1,12 +1,15 @@
 import type { IAuthUser } from '@/stores/auth.store';
 import { apiRequest } from '@/utils/api';
 
+import type { IMasterCustomerGroup } from '../customer-groups/types';
 import type { IMasterCustomer } from './types';
 
 export type IMasterCustomerResponse = Omit<IMasterCustomer,
+  | 'group_id'
   | 'created_by_id'
   | 'updated_by_id'
 > & {
+  group?: IMasterCustomerGroup
   created_by?: IAuthUser
   updated_by?: IAuthUser
 }

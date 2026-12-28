@@ -10,8 +10,9 @@ import { newIdempotencyKey } from '@/utils/idempotency.ts';
 
 import CardBreadcrumbs from './card-breadcrumbs.vue';
 import CardForm from './card-form.vue';
+import CardGroup from './card-group.vue';
 import CardNotes from './card-notes.vue';
-import { useForm } from './form';
+import { useForm } from './form.ts';
 
 const form = useForm();
 const isSaving = ref(false);
@@ -51,6 +52,7 @@ const save = async () => {
   <div class="content-container">
     <card-breadcrumbs />
     <card-form v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
+    <card-group v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
     <card-notes v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
     <div class="flex gap-2">
       <base-button class="flex-1" :is-loading="isSaving" color="primary" @click="save">Save</base-button>

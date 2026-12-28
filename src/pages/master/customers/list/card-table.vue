@@ -13,7 +13,8 @@ import { useAuthStore } from '@/stores/auth.store';
 import { toast } from '@/toast';
 import { handleError } from '@/utils/api';
 
-import { MASTER_CUSTOMERS_MODULE } from '../constants';
+import ChooseMasterCustomerGroup from '../components/choose-master-customer-group.vue';
+import { MASTER_CUSTOMERS_MODULE } from '../constants.ts';
 
 /**
  * Setup table columns and visibility state using the useTableSetting composable.
@@ -34,6 +35,10 @@ const {
   columns: {
     code: { label: 'Code', isVisible: true, isSelectable: false },
     name: { label: 'Name', isVisible: true, isSelectable: true },
+    email: { label: 'Email', isVisible: true, isSelectable: true },
+    phone: { label: 'Phone', isVisible: true, isSelectable: true },
+    address: { label: 'Address', isVisible: true, isSelectable: true },
+    group: { label: 'Group', isVisible: true, isSelectable: true },
     notes: { label: 'Notes', isVisible: false, isSelectable: true },
     is_archived: { label: 'Is Archived', isVisible: false, isSelectable: true },
   },
@@ -54,17 +59,26 @@ const {
 } = useTableFilter({
   initialFilter: {
     is_archived: 'false',
+    group_id: '',
   },
   initialSearch: {
     all: '',
     code: '',
     name: '',
+    email: '',
+    phone: '',
+    address: '',
+    group: '',
     notes: '',
   },
   initialSortKeys: {
     code: 0,
     name: 0,
     notes: 0,
+    email: 0,
+    phone: 0,
+    address: 0,
+    group: 0,
     is_archived: 0,
   },
 });
@@ -248,6 +262,11 @@ watch(sort, async () => {
         </base-input>
       </div>
       <div class="flex gap-1">
+        <router-link v-if="authStore.hasPermission('master:customers:module')" to="/master/customers/groups">
+          <base-button color="primary" shape="sharp" class="font-bold">
+            <base-icon class="i-lucide:tag" /> GROUPS
+          </base-button>
+        </router-link>
         <router-link v-if="authStore.hasPermission('master:customers:create')" to="/master/customers/create">
           <base-button color="primary" shape="sharp" class="font-bold">
             <base-icon class="i-lucide:square-plus" /> CREATE
@@ -288,6 +307,18 @@ watch(sort, async () => {
             </th>
             <th v-if="columns['name']?.isVisible">
               <base-input v-model="search.name" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+            </th>
+            <th v-if="columns['email']?.isVisible">
+              <base-input v-model="search.email" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+            </th>
+            <th v-if="columns['phone']?.isVisible">
+              <base-input v-model="search.phone" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+            </th>
+            <th v-if="columns['address']?.isVisible">
+              <base-input v-model="search.address" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+            </th>
+            <th v-if="columns['group']?.isVisible">
+              <choose-master-customer-group v-model="filter.group_id" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
             </th>
             <th v-if="columns['notes']?.isVisible">
               <base-input v-model="search.notes" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
@@ -362,6 +393,10 @@ watch(sort, async () => {
                 <router-link :to="`/master/customers/${masterCustomer._id}`" class="text-blue">{{ masterCustomer.code }}</router-link>
               </td>
               <td v-if="columns['name']?.isVisible">{{ masterCustomer.name }}</td>
+              <td v-if="columns['email']?.isVisible">{{ masterCustomer.email }}</td>
+              <td v-if="columns['phone']?.isVisible">{{ masterCustomer.phone }}</td>
+              <td v-if="columns['address']?.isVisible">{{ masterCustomer.address }}</td>
+              <td v-if="columns['group']?.isVisible">{{ masterCustomer.group?.name }}</td>
               <td v-if="columns['notes']?.isVisible">{{ masterCustomer.notes }}</td>
               <td v-if="columns['is_archived']?.isVisible">
                 <base-badge v-if="masterCustomer.is_archived" variant="filled" color="danger" class="font-bold">

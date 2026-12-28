@@ -3,6 +3,10 @@ import { reactive } from 'vue';
 export interface IForm {
   code?: string
   name?: string
+  email?: string
+  address?: string
+  phone?: string
+  group_id?: string
   notes?: string
 }
 
@@ -11,12 +15,20 @@ export type IFormError = Record<keyof IForm, string[]>;
 const createDefaultForm = (): { [K in keyof Required<IForm>]: IForm[K] | undefined } => ({
   code: undefined,
   name: undefined,
+  email: undefined,
+  address: undefined,
+  phone: undefined,
+  group_id: undefined,
   notes: undefined,
 });
 
 const createDefaultFormError = (): IFormError => ({
   code: [],
   name: [],
+  email: [],
+  address: [],
+  phone: [],
+  group_id: [],
   notes: [],
 });
 

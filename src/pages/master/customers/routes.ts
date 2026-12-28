@@ -7,6 +7,11 @@ export default {
       meta: { requiresAuth: true, permissions: ['master:customers:module'] },
     },
     {
+      path: 'groups',
+      component: () => import('./groups/index.vue'),
+      meta: { requiresAuth: true, permissions: ['master:customers:module'] },
+    },
+    {
       path: 'create',
       component: () => import('./create/index.vue'),
       meta: { requiresAuth: true, permissions: ['master:customers:module', 'master:customers:create'] },
