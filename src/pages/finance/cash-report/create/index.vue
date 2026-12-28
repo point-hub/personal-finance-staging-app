@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue';
 
 import { findByNameCounterApi } from '@/api/counters/find-by-name.api.ts';
-import { createFinanceCashReportApi } from '@/api/finance/cash-reports/create.api.ts';
+import { createFinanceCashReportApi } from '@/api/finance/cash-report/create.api.ts';
 import router from '@/router';
 import { toast } from '@/toast';
 import { handleError } from '@/utils/api';
@@ -28,7 +28,7 @@ const save = async () => {
     const response = await createFinanceCashReportApi(form.data, idempotencyKey);
     if (response?.inserted_id) {
       toast('Create success', { color: 'success' });
-      await router.push(`/finance/cash-reports/${response.inserted_id}`);
+      await router.push(`/finance/cash-report/${response.inserted_id}`);
     }
   } catch (error) {
     const errorResponse = handleError(error);

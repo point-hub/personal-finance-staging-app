@@ -12,7 +12,7 @@ const route = useRoute();
 const breadcrumbs: IBreadcrumb[] = [
   { name: 'Home', path: '/' },
   { name: 'Finance', path: '/finance' },
-  { name: 'Cash Reports', path: '/finance/cash-reports' },
+  { name: 'Cash Reports', path: '/finance/cash-report' },
   { name: props.identifier ?? String(route.params.id) },
 ];
 </script>

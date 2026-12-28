@@ -4,7 +4,7 @@ import AppBreadcrumb, { type IBreadcrumb } from '@/components/app-breadcrumb.vue
 const breadcrumbs: IBreadcrumb[] = [
   { name: 'Home', path: '/' },
   { name: 'Accounting', path: '/accounting' },
-  { name: 'General Ledgers', path: '/accounting/general-ledgers' },
+  { name: 'General Ledgers', path: '/accounting/general-ledger' },
   { name: 'Create' },
 ];
 </script>

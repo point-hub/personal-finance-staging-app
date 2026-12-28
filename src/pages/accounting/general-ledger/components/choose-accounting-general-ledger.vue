@@ -3,7 +3,7 @@
 import { watchDebounced } from '@vueuse/core';
 import { computed, onMounted, ref } from 'vue';
 
-import { getAccountingGeneralLedgersApi, type IAccountingGeneralLedgerData } from '@/api/accounting/general-ledgers/get.api';
+import { getAccountingGeneralLedgersApi, type IAccountingGeneralLedgerData } from '@/api/accounting/general-ledger/get.api';
 import { useAbortController } from '@/composables/use-abort-controller';
 import { toast } from '@/toast';
 import { handleError, isRequestCanceled } from '@/utils/api';

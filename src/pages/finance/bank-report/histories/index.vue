@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
-import { findFinanceBankReportApi, type IFinanceBankReportResponse } from '@/api/finance/bank-reports/find-by-id.api.ts';
+import { findFinanceBankReportApi, type IFinanceBankReportResponse } from '@/api/finance/bank-report/find-by-id.api.ts';
 import AppContainer from '@/components/app-layouts/app-container.vue';
 import { toast } from '@/toast';
 import { handleError } from '@/utils/api';

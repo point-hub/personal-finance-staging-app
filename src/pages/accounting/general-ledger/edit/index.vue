@@ -2,8 +2,8 @@
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
-import { findAccountingGeneralLedgerApi } from '@/api/accounting/general-ledgers/find-by-id.api.ts';
-import { updateAccountingGeneralLedgerApi } from '@/api/accounting/general-ledgers/update.api.ts';
+import { findAccountingGeneralLedgerApi } from '@/api/accounting/general-ledger/find-by-id.api.ts';
+import { updateAccountingGeneralLedgerApi } from '@/api/accounting/general-ledger/update.api.ts';
 import AppContainer from '@/components/app-layouts/app-container.vue';
 import router from '@/router';
 import { toast } from '@/toast';
@@ -52,7 +52,7 @@ const update = async () => {
     const response = await updateAccountingGeneralLedgerApi(route.params.id as string, form.data, idempotencyKey);
     if (response?.matched_count) {
       toast('Update success', { color: 'success' });
-      await router.push(`/accounting/general-ledgers/${route.params.id}`);
+      await router.push(`/accounting/general-ledger/${route.params.id}`);
     }
   } catch (error) {
     const errorResponse = handleError(error);

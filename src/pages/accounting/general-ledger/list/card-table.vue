@@ -3,7 +3,7 @@ import { watchDebounced } from '@vueuse/core';
 import { onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { getAccountingGeneralLedgersApi, type IAccountingGeneralLedgerData } from '@/api/accounting/general-ledgers/get.api';
+import { getAccountingGeneralLedgersApi, type IAccountingGeneralLedgerData } from '@/api/accounting/general-ledger/get.api';
 import ChooseBoolean from '@/components/choose-boolean.vue';
 import TableSettingModal from '@/components/table-setting-modal.vue';
 import { useQueryParams } from '@/composables/use-query-params';
@@ -248,7 +248,7 @@ watch(sort, async () => {
         </base-input>
       </div>
       <div class="flex gap-1">
-        <router-link v-if="authStore.hasPermission('accounting:general-ledgers:create')" to="/accounting/general-ledgers/create">
+        <router-link v-if="authStore.hasPermission('accounting:general-ledger:create')" to="/accounting/general-ledger/create">
           <base-button color="primary" shape="sharp" class="font-bold">
             <base-icon class="i-lucide:square-plus" /> CREATE
           </base-button>
@@ -338,14 +338,14 @@ watch(sort, async () => {
                   <template #content>
                     <base-card class="p-0! gap-0! -mt-2" shadow>
                       <div class="flex flex-col">
-                        <router-link :to="`/accounting/general-ledgers/${accountingGeneralLedger._id}`">
+                        <router-link :to="`/accounting/general-ledger/${accountingGeneralLedger._id}`">
                           <base-button variant="text" color="info" class="w-full py-1! px-3! m-0! flex gap-2! items-center justify-start text-left!">
                             <base-icon icon="i-fa-light:book-open-cover" />
                             <p class="flex-1">View</p>
                           </base-button>
                         </router-link>
                         <base-divider orientation="vertical" class="my-0!" />
-                        <router-link v-if="authStore.hasPermission('accounting:general-ledgers:update')" :to="`/accounting/general-ledgers/${accountingGeneralLedger._id}/edit`">
+                        <router-link v-if="authStore.hasPermission('accounting:general-ledger:update')" :to="`/accounting/general-ledger/${accountingGeneralLedger._id}/edit`">
                           <base-button variant="text" color="info" class="w-full py-1! px-3! m-0! flex gap-2! items-center justify-start text-left!">
                             <base-icon icon="i-fa-light:file-pen" />
                             <p class="flex-1">Edit</p>
@@ -359,7 +359,7 @@ watch(sort, async () => {
 
               <!-- AccountingGeneralLedgers fields rendered conditionally based on column visibility -->
               <td v-if="columns['code']?.isVisible">
-                <router-link :to="`/accounting/general-ledgers/${accountingGeneralLedger._id}`" class="text-blue">{{ accountingGeneralLedger.code }}</router-link>
+                <router-link :to="`/accounting/general-ledger/${accountingGeneralLedger._id}`" class="text-blue">{{ accountingGeneralLedger.code }}</router-link>
               </td>
               <td v-if="columns['name']?.isVisible">{{ accountingGeneralLedger.name }}</td>
               <td v-if="columns['notes']?.isVisible">{{ accountingGeneralLedger.notes }}</td>

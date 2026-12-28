@@ -178,7 +178,7 @@ onMounted(async () => {
             <tr v-for="(auditLog, index) in auditLogs" :key="index">
               <!-- Fields rendered conditionally based on column visibility -->
               <td v-if="columns['field']?.isVisible">
-                <router-link :to="`/accounting/general-ledgers/${route.params.id}/field-histories/${auditLog.field}`" class="text-blue">{{ auditLog.field }}</router-link>
+                <router-link :to="`/accounting/general-ledger/${route.params.id}/field-histories/${auditLog.field}`" class="text-blue">{{ auditLog.field }}</router-link>
               </td>
               <td v-if="columns['actor']?.isVisible" class="text-right">{{ auditLog.actor_name }}</td>
               <td v-if="columns['newest_created_at']?.isVisible" class="text-right w-40">{{ timeAgo(auditLog.newest_created_at) }}</td>

@@ -3,7 +3,7 @@
 import { watchDebounced } from '@vueuse/core';
 import { computed, onMounted, ref } from 'vue';
 
-import { getFinanceBankReportsApi, type IFinanceBankReportData } from '@/api/finance/bank-reports/get.api';
+import { getFinanceBankReportsApi, type IFinanceBankReportData } from '@/api/finance/bank-report/get.api';
 import { useAbortController } from '@/composables/use-abort-controller';
 import { toast } from '@/toast';
 import { handleError, isRequestCanceled } from '@/utils/api';

@@ -2,8 +2,8 @@
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
-import { findFinanceBankReportApi } from '@/api/finance/bank-reports/find-by-id.api.ts';
-import { updateFinanceBankReportApi } from '@/api/finance/bank-reports/update.api.ts';
+import { findFinanceBankReportApi } from '@/api/finance/bank-report/find-by-id.api.ts';
+import { updateFinanceBankReportApi } from '@/api/finance/bank-report/update.api.ts';
 import AppContainer from '@/components/app-layouts/app-container.vue';
 import router from '@/router';
 import { toast } from '@/toast';
@@ -52,7 +52,7 @@ const update = async () => {
     const response = await updateFinanceBankReportApi(route.params.id as string, form.data, idempotencyKey);
     if (response?.matched_count) {
       toast('Update success', { color: 'success' });
-      await router.push(`/finance/bank-reports/${route.params.id}`);
+      await router.push(`/finance/bank-report/${route.params.id}`);
     }
   } catch (error) {
     const errorResponse = handleError(error);

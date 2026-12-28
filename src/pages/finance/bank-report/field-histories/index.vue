@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
-import { findFinanceBankReportApi } from '@/api/finance/bank-reports/find-by-id.api.ts';
+import { findFinanceBankReportApi } from '@/api/finance/bank-report/find-by-id.api.ts';
 
 import CardBreadcrumbs from './card-breadcrumbs.vue';
 import CardTable from './card-table.vue';

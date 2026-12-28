@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
-import { findFinanceCashReportApi, type IFinanceCashReportResponse } from '@/api/finance/cash-reports/find-by-id.api.ts';
+import { findFinanceCashReportApi, type IFinanceCashReportResponse } from '@/api/finance/cash-report/find-by-id.api.ts';
 import AppContainer from '@/components/app-layouts/app-container.vue';
 import { toast } from '@/toast';
 import { handleError } from '@/utils/api';

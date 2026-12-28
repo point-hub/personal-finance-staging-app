@@ -2,10 +2,10 @@
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { archiveFinanceCashReportApi } from '@/api/finance/cash-reports/archive.api';
-import { deleteFinanceCashReportApi } from '@/api/finance/cash-reports/delete.api';
-import type { IFinanceCashReportResponse } from '@/api/finance/cash-reports/find-by-id.api';
-import { restoreFinanceCashReportApi } from '@/api/finance/cash-reports/restore.api';
+import { archiveFinanceCashReportApi } from '@/api/finance/cash-report/archive.api';
+import { deleteFinanceCashReportApi } from '@/api/finance/cash-report/delete.api';
+import type { IFinanceCashReportResponse } from '@/api/finance/cash-report/find-by-id.api';
+import { restoreFinanceCashReportApi } from '@/api/finance/cash-report/restore.api';
 import BaseActionModal from '@/components/base-action-modal.vue';
 import { useAuthStore } from '@/stores/auth.store';
 
@@ -53,7 +53,7 @@ const onDeleteModal = () => {
  * After a successful delete the role no longer exists, so go back to the list.
  */
 const onDeleted = async () => {
-  await router.push('/finance/cash-reports');
+  await router.push('/finance/cash-report');
 };
 </script>
 
@@ -83,33 +83,33 @@ const onDeleted = async () => {
 
   <base-card class="py-3! gap-0!">
     <div class="flex gap-2 overflow-auto scrollbar-hidden">
-      <router-link v-if="authStore.hasPermission('finance:cash-reports:create')" :to="`/finance/cash-reports/create`">
+      <router-link v-if="authStore.hasPermission('finance:cash-report:create')" :to="`/finance/cash-report/create`">
         <base-button variant="filled" color="primary" size="sm" class="font-bold">
           <base-icon icon="i-fa-solid:file-plus" /> CREATE
         </base-button>
       </router-link>
-      <router-link v-if="authStore.hasPermission('finance:cash-reports:update') && financeCashReport?._id" :to="`/finance/cash-reports/${route.params.id}/edit`">
+      <router-link v-if="authStore.hasPermission('finance:cash-report:update') && financeCashReport?._id" :to="`/finance/cash-report/${route.params.id}/edit`">
         <base-button variant="filled" color="primary" size="sm" class="font-bold">
           <base-icon icon="i-fa-solid:file-pen" /> EDIT
         </base-button>
       </router-link>
-      <router-link v-if="authStore.hasPermission('finance:cash-reports:module')" :to="`/finance/cash-reports/${route.params.id}/histories`">
+      <router-link v-if="authStore.hasPermission('finance:cash-report:module')" :to="`/finance/cash-report/${route.params.id}/histories`">
         <base-button variant="filled" color="primary" size="sm" class="font-bold">
           <base-icon icon="i-fa-solid:rectangle-history-circle-user" /> HISTORIES
         </base-button>
       </router-link>
-      <router-link v-if="authStore.hasPermission('audit-logs:module')" :to="`/finance/cash-reports/${route.params.id}/audits`">
+      <router-link v-if="authStore.hasPermission('audit-logs:module')" :to="`/finance/cash-report/${route.params.id}/audits`">
         <base-button variant="filled" color="primary" size="sm" class="font-bold">
           <base-icon icon="i-fa-solid:file-magnifying-glass" /> AUDITS
         </base-button>
       </router-link>
-      <base-button v-if="authStore.hasPermission('finance:cash-reports:delete') && financeCashReport?._id" @click="onDeleteModal" variant="filled" color="primary" size="sm" class="font-bold">
+      <base-button v-if="authStore.hasPermission('finance:cash-report:delete') && financeCashReport?._id" @click="onDeleteModal" variant="filled" color="primary" size="sm" class="font-bold">
         <base-icon icon="i-fa-solid:trash-xmark" /> DELETE
       </base-button>
-      <base-button v-if="authStore.hasPermission('finance:cash-reports:update') && financeCashReport?._id && !financeCashReport.is_archived" @click="onArchiveModal" variant="filled" color="primary" size="sm" class="font-bold">
+      <base-button v-if="authStore.hasPermission('finance:cash-report:update') && financeCashReport?._id && !financeCashReport.is_archived" @click="onArchiveModal" variant="filled" color="primary" size="sm" class="font-bold">
         <base-icon icon="i-fa-solid:box-archive" /> ARCHIVE
       </base-button>
-      <base-button v-if="authStore.hasPermission('finance:cash-reports:update') && financeCashReport?._id && financeCashReport.is_archived" @click="onRestoreModal" variant="filled" color="primary" size="sm" class="font-bold">
+      <base-button v-if="authStore.hasPermission('finance:cash-report:update') && financeCashReport?._id && financeCashReport.is_archived" @click="onRestoreModal" variant="filled" color="primary" size="sm" class="font-bold">
         <base-icon icon="i-fa-solid:box-arrow-up" /> RESTORE
       </base-button>
     </div>

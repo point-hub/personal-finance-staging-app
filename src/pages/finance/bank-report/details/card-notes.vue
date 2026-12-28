@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { IFinanceBankReportResponse } from '@/api/finance/bank-reports/find-by-id.api';
+import type { IFinanceBankReportResponse } from '@/api/finance/bank-report/find-by-id.api';
 
 defineProps<{
   data?: IFinanceBankReportResponse,

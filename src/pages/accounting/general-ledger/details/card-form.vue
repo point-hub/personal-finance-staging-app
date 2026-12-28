@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { IAccountingGeneralLedgerResponse } from '@/api/accounting/general-ledgers/find-by-id.api';
+import type { IAccountingGeneralLedgerResponse } from '@/api/accounting/general-ledger/find-by-id.api';
 
 defineProps<{
   data?: IAccountingGeneralLedgerResponse,

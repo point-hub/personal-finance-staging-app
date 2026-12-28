@@ -3,7 +3,7 @@ import { watchDebounced } from '@vueuse/core';
 import { onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { getFinanceCashReportsApi, type IFinanceCashReportData } from '@/api/finance/cash-reports/get.api';
+import { getFinanceCashReportsApi, type IFinanceCashReportData } from '@/api/finance/cash-report/get.api';
 import ChooseBoolean from '@/components/choose-boolean.vue';
 import TableSettingModal from '@/components/table-setting-modal.vue';
 import { useQueryParams } from '@/composables/use-query-params';
@@ -248,7 +248,7 @@ watch(sort, async () => {
         </base-input>
       </div>
       <div class="flex gap-1">
-        <router-link v-if="authStore.hasPermission('finance:cash-reports:create')" to="/finance/cash-reports/create">
+        <router-link v-if="authStore.hasPermission('finance:cash-report:create')" to="/finance/cash-report/create">
           <base-button color="primary" shape="sharp" class="font-bold">
             <base-icon class="i-lucide:square-plus" /> CREATE
           </base-button>
@@ -338,14 +338,14 @@ watch(sort, async () => {
                   <template #content>
                     <base-card class="p-0! gap-0! -mt-2" shadow>
                       <div class="flex flex-col">
-                        <router-link :to="`/finance/cash-reports/${financeCashReport._id}`">
+                        <router-link :to="`/finance/cash-report/${financeCashReport._id}`">
                           <base-button variant="text" color="info" class="w-full py-1! px-3! m-0! flex gap-2! items-center justify-start text-left!">
                             <base-icon icon="i-fa-light:book-open-cover" />
                             <p class="flex-1">View</p>
                           </base-button>
                         </router-link>
                         <base-divider orientation="vertical" class="my-0!" />
-                        <router-link v-if="authStore.hasPermission('finance:cash-reports:update')" :to="`/finance/cash-reports/${financeCashReport._id}/edit`">
+                        <router-link v-if="authStore.hasPermission('finance:cash-report:update')" :to="`/finance/cash-report/${financeCashReport._id}/edit`">
                           <base-button variant="text" color="info" class="w-full py-1! px-3! m-0! flex gap-2! items-center justify-start text-left!">
                             <base-icon icon="i-fa-light:file-pen" />
                             <p class="flex-1">Edit</p>
@@ -359,7 +359,7 @@ watch(sort, async () => {
 
               <!-- FinanceCashReports fields rendered conditionally based on column visibility -->
               <td v-if="columns['code']?.isVisible">
-                <router-link :to="`/finance/cash-reports/${financeCashReport._id}`" class="text-blue">{{ financeCashReport.code }}</router-link>
+                <router-link :to="`/finance/cash-report/${financeCashReport._id}`" class="text-blue">{{ financeCashReport.code }}</router-link>
               </td>
               <td v-if="columns['name']?.isVisible">{{ financeCashReport.name }}</td>
               <td v-if="columns['notes']?.isVisible">{{ financeCashReport.notes }}</td>

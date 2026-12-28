@@ -13,14 +13,14 @@ const route = useRoute();
 const breadcrumbs = computed<IBreadcrumb[]>(() => [
   { name: 'Home', path: '/' },
   { name: 'Finance', path: '/finance' },
-  { name: 'Allocation Reports', path: '/finance/allocation-reports' },
+  { name: 'Allocation Reports', path: '/finance/allocation-report' },
   {
     name: props.identifier ?? String(route.params.id),
-    path: `/finance/allocation-reports/${route.params.id}`,
+    path: `/finance/allocation-report/${route.params.id}`,
   },
   {
     name: 'Audits',
-    path: `/finance/allocation-reports/${route.params.id}/audits`,
+    path: `/finance/allocation-report/${route.params.id}/audits`,
   },
   {
     name: String(route.params.field),

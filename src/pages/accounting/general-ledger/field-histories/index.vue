@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
-import { findAccountingGeneralLedgerApi } from '@/api/accounting/general-ledgers/find-by-id.api.ts';
+import { findAccountingGeneralLedgerApi } from '@/api/accounting/general-ledger/find-by-id.api.ts';
 
 import CardBreadcrumbs from './card-breadcrumbs.vue';
 import CardTable from './card-table.vue';

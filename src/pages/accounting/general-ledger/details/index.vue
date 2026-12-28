@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
-import { findAccountingGeneralLedgerApi, type IAccountingGeneralLedgerResponse } from '@/api/accounting/general-ledgers/find-by-id.api.ts';
+import { findAccountingGeneralLedgerApi, type IAccountingGeneralLedgerResponse } from '@/api/accounting/general-ledger/find-by-id.api.ts';
 import AppContainer from '@/components/app-layouts/app-container.vue';
 import StatusBanner from '@/components/status-banner.vue';
 import { toast } from '@/toast';

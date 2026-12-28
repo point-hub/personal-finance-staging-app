@@ -1,19 +1,42 @@
 <script setup lang="ts">
 import { watchDebounced } from '@vueuse/core';
-import { onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { getFinanceAllocationReportsApi, type IFinanceAllocationReportData } from '@/api/finance/allocation-reports/get.api';
-import ChooseBoolean from '@/components/choose-boolean.vue';
+import { getFinanceAllocationReportsApi } from '@/api/finance/allocation-report/get.api';
+import BaseDateRangePicker from '@/components/base-date-range-picker.vue';
 import TableSettingModal from '@/components/table-setting-modal.vue';
 import { useQueryParams } from '@/composables/use-query-params';
 import { useTableFilter } from '@/composables/use-table-filter';
 import { useTableSetting } from '@/composables/use-table-setting';
+import SelectMasterCustomerGroup from '@/pages/master/customers/components/select-master-customer-group.vue';
 import { useAuthStore } from '@/stores/auth.store';
 import { toast } from '@/toast';
 import { handleError } from '@/utils/api';
 
 import { FINANCE_ALLOCATION_REPORT_MODULE } from '../constants';
+
+/** One row of the allocation report. */
+interface IAllocationReportRow {
+  _id: string
+  date: string
+  form: { number: string }
+  chart_of_account: { code: string, name: string }
+  description: string
+  in: number
+  out: number
+}
+
+/** Set to `false` once the API returns real data. */
+const USE_EXAMPLE_DATA = true;
+
+const exampleData: IAllocationReportRow[] = [
+  { _id: '1', date: '2026-12-01', form: { number: 'FIN/CASH/IN/1' }, chart_of_account: { code: '41101', name: 'Sales' }, description: 'Cash sales', in: 2500000, out: 0 },
+  { _id: '2', date: '2026-12-03', form: { number: 'FIN/CASH/OUT/1' }, chart_of_account: { code: '52102', name: 'Office Electricity Expense' }, description: 'Office electricity bill', in: 0, out: 750000 },
+  { _id: '3', date: '2026-12-10', form: { number: 'FIN/BANK/IN/1' }, chart_of_account: { code: '41101', name: 'Sales' }, description: 'Customer bank transfer', in: 12000000, out: 0 },
+  { _id: '4', date: '2026-12-15', form: { number: 'FIN/BANK/OUT/1' }, chart_of_account: { code: '52107', name: 'Rent Expense' }, description: 'Office rent for December', in: 0, out: 5000000 },
+  { _id: '5', date: '2026-12-20', form: { number: 'FIN/CASH/OUT/2' }, chart_of_account: { code: '53102', name: 'Advertising Expense' }, description: 'Year-end promotion', in: 0, out: 1250000 },
+];
 
 /**
  * Setup table columns and visibility state using the useTableSetting composable.
@@ -32,10 +55,12 @@ const {
 } = useTableSetting({
   settingKey: FINANCE_ALLOCATION_REPORT_MODULE.SETTING_KEY.LIST_TABLE,
   columns: {
-    code: { label: 'Code', isVisible: true, isSelectable: false },
-    name: { label: 'Name', isVisible: true, isSelectable: true },
-    notes: { label: 'Notes', isVisible: false, isSelectable: true },
-    is_archived: { label: 'Is Archived', isVisible: false, isSelectable: true },
+    date: { label: 'Date', isVisible: true, isSelectable: false },
+    form: { label: 'Form', isVisible: true, isSelectable: false },
+    chart_of_account: { label: 'Account', isVisible: true, isSelectable: true },
+    description: { label: 'Description', isVisible: true, isSelectable: true },
+    in: { label: 'In', isVisible: true, isSelectable: true },
+    out: { label: 'Out', isVisible: true, isSelectable: true },
   },
 });
 
@@ -52,20 +77,21 @@ const {
   pagination,
   resetPagination,
 } = useTableFilter({
-  initialFilter: {
-    is_archived: 'false',
-  },
+  initialFilter: {},
   initialSearch: {
     all: '',
-    code: '',
-    name: '',
-    notes: '',
+    date: '',
+    form: '',
+    chart_of_account: '',
+    description: '',
   },
   initialSortKeys: {
-    code: 0,
-    name: 0,
-    notes: 0,
-    is_archived: 0,
+    date: -1,
+    form: 0,
+    chart_of_account: 0,
+    description: 0,
+    in: 0,
+    out: 0,
   },
 });
 
@@ -80,7 +106,7 @@ const authStore = useAuthStore();
 /**
  * Reactive references
  */
-const allocationReports = ref<IFinanceAllocationReportData[]>();
+const allocationReports = ref<IAllocationReportRow[]>();
 const isInitialSetup = ref(true);
 const isLoading = ref(false);
 
@@ -88,6 +114,9 @@ const isLoading = ref(false);
  * References for dynamic UI components like row menus.
  */
 const rowMenuRef = ref();
+
+const formatDate = (date: string) => new Date(date).toLocaleDateString('id-ID');
+const formatAmount = (amount: number) => amount.toLocaleString('id-ID');
 
 /**
  * Function triggered when pagination page changes.
@@ -115,6 +144,12 @@ const resetPageAndFetch = async () => {
  * @param page - Current page number to fetch (default 1)
  */
 const getFinanceAllocationReports = async (page = 1) => {
+  if (USE_EXAMPLE_DATA) {
+    allocationReports.value = exampleData;
+    pagination.total_document = exampleData.length;
+    return;
+  }
+
   try {
     isLoading.value = true;
     const response = await getFinanceAllocationReportsApi({
@@ -124,7 +159,7 @@ const getFinanceAllocationReports = async (page = 1) => {
       page,
       page_size: pagination.page_size,
     });
-    allocationReports.value = response.data;
+    allocationReports.value = response.data as unknown as IAllocationReportRow[];
     Object.assign(pagination, response.pagination);
   } catch (error) {
     const errorResponse = handleError(error);
@@ -235,22 +270,32 @@ watch(sort, async () => {
     await resetPageAndFetch();
   }
 });
+
+const totalIn = computed(() => (allocationReports.value ?? []).reduce((sum, row) => sum + row.in, 0));
+const totalOut = computed(() => (allocationReports.value ?? []).reduce((sum, row) => sum + row.out, 0));
+const balance = computed(() => totalIn.value - totalOut.value);
+
+/** Columns to the left of In/Out, including the row menu column. */
+const labelColspan = computed(() =>
+  1 + ['date', 'form', 'chart_of_account', 'description'].filter((key) => visibleColumns.value.includes(key)).length,
+);
+const amountColspan = computed(() =>
+  ['in', 'out'].filter((key) => visibleColumns.value.includes(key)).length,
+);
+
+const group_id = ref();
 </script>
 
 <template>
   <base-card title="Finance Allocation Report">
-    <div class="flex flex-col flex-col-reverse lg:flex-row gap-2 items-end lg:items-center justify-between mb-8">
+    <div class="flex flex-col-reverse lg:flex-row gap-2 items-end lg:items-center justify-between mb-8">
       <div class="flex-1 w-full">
-        <base-input v-model="search.all" placeholder="Search..." border="full" :readonly="isLoading">
-          <template #prefix>
-            <base-icon icon="i-fa-solid:magnifying-glass" />
-          </template>
-        </base-input>
+        <select-master-customer-group placeholder="Select Allocation" v-model="group_id" />
       </div>
       <div class="flex gap-1">
-        <router-link v-if="authStore.hasPermission('finance:allocation-reports:create')" to="/finance/allocation-reports/create">
+        <router-link to="/finance/allocation-report/create">
           <base-button color="primary" shape="sharp" class="font-bold">
-            <base-icon class="i-lucide:square-plus" /> CREATE
+            <base-icon class="i-lucide:file" /> EXPORT
           </base-button>
         </router-link>
         <base-button color="info" @click="open()" :disabled="isLoading" class="font-bold">
@@ -282,25 +327,28 @@ watch(sort, async () => {
           <tr class="bg-slate-100 dark:bg-slate-700">
             <th class="w-1"></th>
 
-            <!-- Render filter inputs for visible columns -->
-            <th v-if="columns['code']?.isVisible">
-              <base-input v-model="search.code" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
-            </th>
-            <th v-if="columns['name']?.isVisible">
-              <base-input v-model="search.name" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
-            </th>
-            <th v-if="columns['notes']?.isVisible">
-              <base-input v-model="search.notes" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
-            </th>
-            <th v-if="columns['is_archived']?.isVisible">
-              <choose-boolean
-                title="Is Archived"
-                v-model="filter.is_archived"
+            <!-- Filter cells follow the same order as the columns -->
+            <th v-if="columns['date']?.isVisible">
+              <base-date-range-picker
+                v-model:date_from="filter.created_at_from"
+                v-model:date_to="filter.created_at_to"
                 placeholder="Search..."
+                :readonly="isLoading"
                 border="none"
                 paddingless
               />
             </th>
+            <th v-if="columns['form']?.isVisible">
+              <base-input v-model="search.form" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+            </th>
+            <th v-if="columns['chart_of_account']?.isVisible">
+              <base-input v-model="search.chart_of_account" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+            </th>
+            <th v-if="columns['description']?.isVisible">
+              <base-input v-model="search.description" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+            </th>
+            <th v-if="columns['in']?.isVisible"></th>
+            <th v-if="columns['out']?.isVisible"></th>
           </tr>
         </thead>
 
@@ -315,7 +363,7 @@ watch(sort, async () => {
           </tr>
 
           <!-- Show data not found message if result is empty -->
-          <tr v-if="!isLoading && allocationReports?.length === 0 && route.query">
+          <tr v-if="!isLoading && allocationReports?.length === 0">
             <td :colspan="countVisibleColumns + 1">
               <div class="w-full flex-col p-10 items-center justify-center gap-2 text-center">
                 <p class="text-xl">Data Not Found</p>
@@ -326,9 +374,9 @@ watch(sort, async () => {
             </td>
           </tr>
 
-          <!-- Render rows of financeAllocationReport data when available -->
+          <!-- Render report rows -->
           <template v-if="!isLoading && allocationReports && allocationReports.length > 0">
-            <tr v-for="(financeAllocationReport, index) in allocationReports" :key="index">
+            <tr v-for="(report, index) in allocationReports" :key="report._id">
               <td>
                 <!-- Row action menu -->
                 <base-popover placement="bottom" ref="rowMenuRef">
@@ -338,14 +386,14 @@ watch(sort, async () => {
                   <template #content>
                     <base-card class="p-0! gap-0! -mt-2" shadow>
                       <div class="flex flex-col">
-                        <router-link :to="`/finance/allocation-reports/${financeAllocationReport._id}`">
+                        <router-link :to="`/finance/allocation-report/${report._id}`">
                           <base-button variant="text" color="info" class="w-full py-1! px-3! m-0! flex gap-2! items-center justify-start text-left!">
                             <base-icon icon="i-fa-light:book-open-cover" />
                             <p class="flex-1">View</p>
                           </base-button>
                         </router-link>
                         <base-divider orientation="vertical" class="my-0!" />
-                        <router-link v-if="authStore.hasPermission('finance:allocation-reports:update')" :to="`/finance/allocation-reports/${financeAllocationReport._id}/edit`">
+                        <router-link v-if="authStore.hasPermission('finance:allocation-report:update')" :to="`/finance/allocation-report/${report._id}/edit`">
                           <base-button variant="text" color="info" class="w-full py-1! px-3! m-0! flex gap-2! items-center justify-start text-left!">
                             <base-icon icon="i-fa-light:file-pen" />
                             <p class="flex-1">Edit</p>
@@ -357,21 +405,26 @@ watch(sort, async () => {
                 </base-popover>
               </td>
 
-              <!-- FinanceAllocationReports fields rendered conditionally based on column visibility -->
-              <td v-if="columns['code']?.isVisible">
-                <router-link :to="`/finance/allocation-reports/${financeAllocationReport._id}`" class="text-blue">{{ financeAllocationReport.code }}</router-link>
+              <td v-if="columns['date']?.isVisible" class="whitespace-nowrap">{{ report.date }}</td>
+              <td v-if="columns['form']?.isVisible" class="whitespace-nowrap">
+                <router-link :to="`/finance/allocation-report/${report._id}`" class="text-blue">{{ report.form.number }}</router-link>
               </td>
-              <td v-if="columns['name']?.isVisible">{{ financeAllocationReport.name }}</td>
-              <td v-if="columns['notes']?.isVisible">{{ financeAllocationReport.notes }}</td>
-              <td v-if="columns['is_archived']?.isVisible">
-                <base-badge v-if="financeAllocationReport.is_archived" variant="filled" color="danger" class="font-bold">
-                  <base-icon icon="i-fa-solid:box-archive" /> ARCHIVED
-                </base-badge>
-                <base-badge v-else variant="filled" color="success" class="font-bold">
-                  <base-icon icon="i-fa-solid:box-check" /> ACTIVE
-                </base-badge>
-              </td>
+              <td v-if="columns['chart_of_account']?.isVisible">{{ report.chart_of_account.code }} - {{ report.chart_of_account.name }}</td>
+              <td v-if="columns['description']?.isVisible">{{ report.description }}</td>
+              <td v-if="columns['in']?.isVisible" class="text-right">{{ formatAmount(report.in) }}</td>
+              <td v-if="columns['out']?.isVisible" class="text-right">{{ formatAmount(report.out) }}</td>
             </tr>
+            <template v-if="!isLoading && allocationReports?.length && amountColspan">
+              <tr class="font-bold">
+                <td :colspan="labelColspan" class="text-right">Total</td>
+                <td v-if="columns['in']?.isVisible" class="text-right">{{ formatAmount(totalIn) }}</td>
+                <td v-if="columns['out']?.isVisible" class="text-right">{{ formatAmount(totalOut) }}</td>
+              </tr>
+              <tr class="font-bold">
+                <td :colspan="labelColspan + 1" class="text-right">Balance</td>
+                <td :colspan="amountColspan - 1" class="text-right">{{ formatAmount(balance) }}</td>
+              </tr>
+            </template>
           </template>
         </tbody>
       </base-table>

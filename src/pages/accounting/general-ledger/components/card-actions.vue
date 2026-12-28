@@ -2,10 +2,10 @@
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { archiveAccountingGeneralLedgerApi } from '@/api/accounting/general-ledgers/archive.api';
-import { deleteAccountingGeneralLedgerApi } from '@/api/accounting/general-ledgers/delete.api';
-import type { IAccountingGeneralLedgerResponse } from '@/api/accounting/general-ledgers/find-by-id.api';
-import { restoreAccountingGeneralLedgerApi } from '@/api/accounting/general-ledgers/restore.api';
+import { archiveAccountingGeneralLedgerApi } from '@/api/accounting/general-ledger/archive.api';
+import { deleteAccountingGeneralLedgerApi } from '@/api/accounting/general-ledger/delete.api';
+import type { IAccountingGeneralLedgerResponse } from '@/api/accounting/general-ledger/find-by-id.api';
+import { restoreAccountingGeneralLedgerApi } from '@/api/accounting/general-ledger/restore.api';
 import BaseActionModal from '@/components/base-action-modal.vue';
 import { useAuthStore } from '@/stores/auth.store';
 
@@ -53,7 +53,7 @@ const onDeleteModal = () => {
  * After a successful delete the role no longer exists, so go back to the list.
  */
 const onDeleted = async () => {
-  await router.push('/accounting/general-ledgers');
+  await router.push('/accounting/general-ledger');
 };
 </script>
 
@@ -83,33 +83,33 @@ const onDeleted = async () => {
 
   <base-card class="py-3! gap-0!">
     <div class="flex gap-2 overflow-auto scrollbar-hidden">
-      <router-link v-if="authStore.hasPermission('accounting:general-ledgers:create')" :to="`/accounting/general-ledgers/create`">
+      <router-link v-if="authStore.hasPermission('accounting:general-ledger:create')" :to="`/accounting/general-ledger/create`">
         <base-button variant="filled" color="primary" size="sm" class="font-bold">
           <base-icon icon="i-fa-solid:file-plus" /> CREATE
         </base-button>
       </router-link>
-      <router-link v-if="authStore.hasPermission('accounting:general-ledgers:update') && accountingGeneralLedger?._id" :to="`/accounting/general-ledgers/${route.params.id}/edit`">
+      <router-link v-if="authStore.hasPermission('accounting:general-ledger:update') && accountingGeneralLedger?._id" :to="`/accounting/general-ledger/${route.params.id}/edit`">
         <base-button variant="filled" color="primary" size="sm" class="font-bold">
           <base-icon icon="i-fa-solid:file-pen" /> EDIT
         </base-button>
       </router-link>
-      <router-link v-if="authStore.hasPermission('accounting:general-ledgers:module')" :to="`/accounting/general-ledgers/${route.params.id}/histories`">
+      <router-link v-if="authStore.hasPermission('accounting:general-ledger:module')" :to="`/accounting/general-ledger/${route.params.id}/histories`">
         <base-button variant="filled" color="primary" size="sm" class="font-bold">
           <base-icon icon="i-fa-solid:rectangle-history-circle-user" /> HISTORIES
         </base-button>
       </router-link>
-      <router-link v-if="authStore.hasPermission('audit-logs:module')" :to="`/accounting/general-ledgers/${route.params.id}/audits`">
+      <router-link v-if="authStore.hasPermission('audit-logs:module')" :to="`/accounting/general-ledger/${route.params.id}/audits`">
         <base-button variant="filled" color="primary" size="sm" class="font-bold">
           <base-icon icon="i-fa-solid:file-magnifying-glass" /> AUDITS
         </base-button>
       </router-link>
-      <base-button v-if="authStore.hasPermission('accounting:general-ledgers:delete') && accountingGeneralLedger?._id" @click="onDeleteModal" variant="filled" color="primary" size="sm" class="font-bold">
+      <base-button v-if="authStore.hasPermission('accounting:general-ledger:delete') && accountingGeneralLedger?._id" @click="onDeleteModal" variant="filled" color="primary" size="sm" class="font-bold">
         <base-icon icon="i-fa-solid:trash-xmark" /> DELETE
       </base-button>
-      <base-button v-if="authStore.hasPermission('accounting:general-ledgers:update') && accountingGeneralLedger?._id && !accountingGeneralLedger.is_archived" @click="onArchiveModal" variant="filled" color="primary" size="sm" class="font-bold">
+      <base-button v-if="authStore.hasPermission('accounting:general-ledger:update') && accountingGeneralLedger?._id && !accountingGeneralLedger.is_archived" @click="onArchiveModal" variant="filled" color="primary" size="sm" class="font-bold">
         <base-icon icon="i-fa-solid:box-archive" /> ARCHIVE
       </base-button>
-      <base-button v-if="authStore.hasPermission('accounting:general-ledgers:update') && accountingGeneralLedger?._id && accountingGeneralLedger.is_archived" @click="onRestoreModal" variant="filled" color="primary" size="sm" class="font-bold">
+      <base-button v-if="authStore.hasPermission('accounting:general-ledger:update') && accountingGeneralLedger?._id && accountingGeneralLedger.is_archived" @click="onRestoreModal" variant="filled" color="primary" size="sm" class="font-bold">
         <base-icon icon="i-fa-solid:box-arrow-up" /> RESTORE
       </base-button>
     </div>
