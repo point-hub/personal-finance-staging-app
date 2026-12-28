@@ -3,8 +3,8 @@ import { watchDebounced } from '@vueuse/core';
 import { onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { deleteMasterSupplierGroupApi } from '@/api/master/supplier-groups/delete.api.js';
-import { getMasterSupplierGroupsApi, type IMasterSupplierGroupData } from '@/api/master/supplier-groups/get.api.js';
+import { deleteMasterSupplierGroupApi } from '@/api/master/supplier-groups/delete.api';
+import { getMasterSupplierGroupsApi, type IMasterSupplierGroupData } from '@/api/master/supplier-groups/get.api';
 import BaseActionModal from '@/components/base-action-modal.vue';
 import TableSettingModal from '@/components/table-setting-modal.vue';
 import { useQueryParams } from '@/composables/use-query-params';
@@ -16,7 +16,7 @@ import { handleError } from '@/utils/api';
 
 import CreateMasterSupplierGroupModal from '../components/create-master-supplier-group-modal.vue';
 import EditMasterSupplierGroupModal from '../components/edit-master-supplier-group-modal.vue';
-import { MASTER_SUPPLIERS_MODULE } from '../constants.js';
+import { MASTER_SUPPLIERS_MODULE } from '../constants';
 
 /**
  * Setup table columns and visibility state using the useTableSetting composable.

@@ -1,16 +1,19 @@
 import { reactive } from 'vue';
 
 export interface IForm {
+  code?: string
   name?: string
 }
 
 export type IFormError = Record<keyof IForm, string[]>;
 
 const createDefaultForm = (): { [K in keyof Required<IForm>]: IForm[K] | undefined } => ({
+  code: undefined,
   name: undefined,
 });
 
 const createDefaultFormError = (): IFormError => ({
+  code: [],
   name: [],
 });
 

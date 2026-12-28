@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { IMasterSupplierGroupData } from '@/api/master/supplier-groups/get.api.js';
-import { updateMasterSupplierGroupApi } from '@/api/master/supplier-groups/update.api.js';
+import type { IMasterSupplierGroupData } from '@/api/master/supplier-groups/get.api';
+import { updateMasterSupplierGroupApi } from '@/api/master/supplier-groups/update.api';
 import BaseFormModal from '@/components/base-form-modal.vue';
 import { toast } from '@/toast';
 import { handleError } from '@/utils/api';

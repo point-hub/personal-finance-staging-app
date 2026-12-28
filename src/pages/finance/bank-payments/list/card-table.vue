@@ -13,7 +13,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { toast } from '@/toast';
 import { handleError } from '@/utils/api';
 
-import { FINANCE_BANK_PAYMENTS_MODULE } from '../constants.js';
+import { FINANCE_BANK_PAYMENTS_MODULE } from '../constants';
 
 /**
  * Setup table columns and visibility state using the useTableSetting composable.

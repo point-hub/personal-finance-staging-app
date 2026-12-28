@@ -14,7 +14,7 @@ import { toast } from '@/toast';
 import { handleError } from '@/utils/api';
 
 import ChooseMasterSupplierGroup from '../components/choose-master-supplier-group.vue';
-import { MASTER_SUPPLIERS_MODULE } from '../constants.js';
+import { MASTER_SUPPLIERS_MODULE } from '../constants';
 
 /**
  * Setup table columns and visibility state using the useTableSetting composable.

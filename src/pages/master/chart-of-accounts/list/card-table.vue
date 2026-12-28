@@ -13,7 +13,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { toast } from '@/toast';
 import { handleError } from '@/utils/api';
 
-import { MASTER_CHART_OF_ACCOUNTS_MODULE } from '../constants.js';
+import { MASTER_CHART_OF_ACCOUNTS_MODULE } from '../constants';
 
 /**
  * Setup table columns and visibility state using the useTableSetting composable.

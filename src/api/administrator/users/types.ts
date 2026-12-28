@@ -12,3 +12,10 @@ export interface IUser {
   role_id?: string
   notes?: string
 }
+
+export interface IUserReference {
+  _id: string
+  username: string
+  name: string
+  email: string
+}

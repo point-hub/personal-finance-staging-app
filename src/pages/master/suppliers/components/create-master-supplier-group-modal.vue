@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { createMasterSupplierGroupApi } from '@/api/master/supplier-groups/create.api.js';
+import { createMasterSupplierGroupApi } from '@/api/master/supplier-groups/create.api';
 import BaseFormModal from '@/components/base-form-modal.vue';
 import { toast } from '@/toast';
 import { handleError } from '@/utils/api';
