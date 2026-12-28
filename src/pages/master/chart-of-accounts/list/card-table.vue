@@ -269,7 +269,10 @@ watch(sort, async () => {
         </base-input>
       </div>
       <div class="flex gap-1">
-        <router-link v-if="authStore.hasPermission('master:chart-of-accounts:create')" to="/master/chart-of-accounts/create">
+        <router-link v-if="props.group?.parent_id && authStore.hasPermission('master:chart-of-accounts:create')" :to="{
+          path: '/master/chart-of-accounts/create',
+          query: props.group?._id ? { parent_id: props.group._id } : {},
+        }">
           <base-button color="primary" shape="sharp" class="font-bold">
             <base-icon class="i-lucide:square-plus" /> CREATE
           </base-button>

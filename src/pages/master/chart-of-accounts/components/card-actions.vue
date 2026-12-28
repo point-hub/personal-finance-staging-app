@@ -77,7 +77,6 @@ const onDeleted = async () => {
     type="delete"
     entity-name="Master Chart of Accounts"
     :api="deleteMasterChartOfAccountApi"
-    require-password
     @done="onDeleted"
   />
 

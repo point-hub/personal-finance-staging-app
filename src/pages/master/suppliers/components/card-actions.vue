@@ -77,7 +77,6 @@ const onDeleted = async () => {
     type="delete"
     entity-name="Master Suppliers"
     :api="deleteMasterSupplierApi"
-    require-password
     @done="onDeleted"
   />
 
