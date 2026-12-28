@@ -2,8 +2,8 @@
 const model = defineModel<string>();
 const errors = defineModel<string[]>('errors');
 const options = [
-  { value: true, label: 'Yes' },
-  { value: false, label: 'No' },
+  { value: 'true', label: 'Yes' },
+  { value: 'false', label: 'No' },
 ];
 defineProps<{
   title: string,

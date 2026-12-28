@@ -35,9 +35,9 @@ const {
   columns: {
     code: { label: 'Code', isVisible: true, isSelectable: false },
     name: { label: 'Name', isVisible: true, isSelectable: true },
-    email: { label: 'Email', isVisible: true, isSelectable: false },
+    email: { label: 'Email', isVisible: true, isSelectable: true },
     phone: { label: 'Phone', isVisible: true, isSelectable: true },
-    address: { label: 'Address', isVisible: true, isSelectable: false },
+    address: { label: 'Address', isVisible: true, isSelectable: true },
     group: { label: 'Group', isVisible: true, isSelectable: true },
     notes: { label: 'Notes', isVisible: false, isSelectable: true },
     is_archived: { label: 'Is Archived', isVisible: false, isSelectable: true },
