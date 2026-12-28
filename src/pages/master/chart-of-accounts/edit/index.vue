@@ -16,6 +16,7 @@ import CardNotes from './card-notes.vue';
 import { useForm } from './form';
 
 const form = useForm();
+const parent = ref();
 const route = useRoute();
 
 const isLoading = ref(false);
@@ -26,6 +27,7 @@ onMounted(async () => {
     isLoading.value = true;
     const response = await findMasterChartOfAccountApi(route.params.id as string);
     if (response) {
+      parent.value = response.parent;
       form.setData({
         code: response.code,
         name: response.name,
@@ -79,7 +81,7 @@ const update = async () => {
   <app-container :is-loading="isLoading">
     <card-breadcrumbs :identifier="form.data.code" />
 
-    <card-form v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
+    <card-form v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" :parent="parent" />
     <card-notes v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
     <div class="flex gap-2">
       <base-button class="flex-1" :is-loading="isSaving" color="primary" @click="update">Update</base-button>

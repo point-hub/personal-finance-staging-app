@@ -3,8 +3,11 @@ import { computed, ref } from 'vue';
 
 import { type IForm, type IFormError } from './form';
 
-const props = defineProps<{
-  parentName?: string
+defineProps<{
+  parent?: {
+    code: string
+    name: string
+  }
   isSaving?: boolean
 }>();
 
@@ -33,9 +36,9 @@ const subledgerOptions = ref<{ label: string; value: string }[]>([]);
 </script>
 
 <template>
-  <base-card title="Edit Master Chart of Account">
+  <base-card title="Master Chart of Account">
     <div class="flex flex-1 flex-col gap-4">
-      <base-input layout="horizontal" label="Parent" :model-value="props.parentName" disabled />
+      <base-input layout="horizontal" label="Parent" :model-value="`${parent?.code} - ${parent?.name}`" disabled />
       <base-input layout="horizontal" label="Code" required v-model="data.code" :errors="errors.code" :disabled="isSaving" />
       <base-input layout="horizontal" label="Name" required v-model="data.name" :errors="errors.name" :disabled="isSaving" />
 

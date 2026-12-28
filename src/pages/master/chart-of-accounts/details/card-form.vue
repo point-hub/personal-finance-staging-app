@@ -5,8 +5,6 @@ import type { IMasterChartOfAccountResponse } from '@/api/master/chart-of-accoun
 
 const props = defineProps<{
   data?: IMasterChartOfAccountResponse
-  parentName?: string
-  subledgerName?: string
 }>();
 
 const normalBalanceOptions = [
@@ -57,7 +55,7 @@ const accountRole = computed(() => {
       </base-radio>
 
       <base-input layout="horizontal" label="Account Role" readonly :model-value="accountRole" border="full" />
-      <base-input layout="horizontal" label="Subledger" readonly :model-value="subledgerName" border="full" />
+      <base-input layout="horizontal" label="Subledger" readonly :model-value="data?.subledger" border="full" />
 
       <base-checkbox
         :model-value="!!data?.is_private"
