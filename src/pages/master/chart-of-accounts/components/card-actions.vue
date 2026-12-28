@@ -82,11 +82,6 @@ const onDeleted = async () => {
 
   <base-card class="py-3! gap-0!">
     <div class="flex gap-2 overflow-auto scrollbar-hidden">
-      <router-link v-if="authStore.hasPermission('master:chart-of-accounts:create')" :to="`/master/chart-of-accounts/create`">
-        <base-button variant="filled" color="primary" size="sm" class="font-bold">
-          <base-icon icon="i-fa-solid:file-plus" /> CREATE
-        </base-button>
-      </router-link>
       <router-link v-if="authStore.hasPermission('master:chart-of-accounts:update') && masterChartOfAccount?._id" :to="`/master/chart-of-accounts/${route.params.id}/edit`">
         <base-button variant="filled" color="primary" size="sm" class="font-bold">
           <base-icon icon="i-fa-solid:file-pen" /> EDIT

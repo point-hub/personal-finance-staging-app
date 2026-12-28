@@ -68,12 +68,12 @@ const subledgerOptions = ref([]);
       </base-radio>
 
       <base-select
-        v-model="data.account_role_id"
+        v-model="data.account_role"
         label="Account Role"
         title="Account Role"
         placeholder="Select"
         :options="accountRoleOptions"
-        :errors="errors.account_role_id"
+        :errors="errors.account_role"
         :disabled="isSaving"
       />
       <base-select
