@@ -1,22 +1,40 @@
 import { reactive } from 'vue';
 
 export interface IForm {
+  parent_id?: string
   code?: string
   name?: string
+  normal_balance?: 'debit' | 'credit'
+  account_role?: string
+  subledger?: string
+  is_private?: boolean
+  is_postable?: boolean
   notes?: string
 }
 
 export type IFormError = Record<keyof IForm, string[]>;
 
 const createDefaultForm = (): { [K in keyof Required<IForm>]: IForm[K] | undefined } => ({
+  parent_id: undefined,
   code: undefined,
   name: undefined,
+  normal_balance: undefined,
+  account_role: undefined,
+  subledger: undefined,
+  is_private: undefined,
+  is_postable: true,
   notes: undefined,
 });
 
 const createDefaultFormError = (): IFormError => ({
+  parent_id: [],
   code: [],
   name: [],
+  normal_balance: [],
+  account_role: [],
+  subledger: [],
+  is_private: [],
+  is_postable: [],
   notes: [],
 });
 

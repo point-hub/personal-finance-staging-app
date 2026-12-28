@@ -6,7 +6,7 @@ export interface IForm {
   name?: string
   normal_balance?: 'debit' | 'credit'
   account_role?: string
-  subledger_id?: string
+  subledger?: string
   is_private?: boolean
   is_postable?: boolean
   notes?: string
@@ -20,7 +20,7 @@ const createDefaultForm = (): { [K in keyof Required<IForm>]: IForm[K] | undefin
   name: undefined,
   normal_balance: undefined,
   account_role: undefined,
-  subledger_id: undefined,
+  subledger: undefined,
   is_private: undefined,
   is_postable: true,
   notes: undefined,
@@ -32,7 +32,7 @@ const createDefaultFormError = (): IFormError => ({
   name: [],
   normal_balance: [],
   account_role: [],
-  subledger_id: [],
+  subledger: [],
   is_private: [],
   is_postable: [],
   notes: [],

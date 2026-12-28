@@ -29,6 +29,10 @@ onMounted(async () => {
       form.setData({
         code: response.code,
         name: response.name,
+        normal_balance: response.normal_balance,
+        account_role: response.account_role,
+        subledger: response.subledger,
+        is_private: response.is_private,
         notes: response.notes,
       });
     }
@@ -77,7 +81,6 @@ const update = async () => {
 
     <card-form v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
     <card-notes v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
-    <card-reason v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
     <div class="flex gap-2">
       <base-button class="flex-1" :is-loading="isSaving" color="primary" @click="update">Update</base-button>
     </div>
