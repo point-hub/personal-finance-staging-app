@@ -79,7 +79,9 @@ function applySelection(nodes: TreeNode[], depth = 0) {
 async function fetchGroups() {
   const response = await getMasterChartOfAccountsApi({
     page_size: 1000,
-    'filter.is_postable': 'false',
+    filter: {
+      is_postable: false,
+    },
   });
   const accounts: IMasterChartOfAccountData[] = response?.data ?? [];
 
@@ -182,19 +184,19 @@ onMounted(fetchGroups);
 
         <template #actions="{ node }">
           <base-icon
-            icon="i-fa-regular:square-plus"
+            icon="i-fa-solid:square-plus"
             class="h-4 w-4 cursor-pointer bg-blue-600"
             @click="onCreateModal(node)"
           />
           <base-icon
             v-if="node.meta?.canModify"
-            icon="i-fa-regular:edit"
+            icon="i-fa-solid:pencil-line"
             class="h-4 w-4 cursor-pointer bg-blue-600"
             @click="onEditModal(node)"
           />
           <base-icon
             v-if="node.meta?.canModify"
-            icon="i-fa-regular:trash"
+            icon="i-fa-solid:trash"
             class="h-4 w-4 cursor-pointer bg-red-600"
             @click="onDeleteModal(node)"
           />
