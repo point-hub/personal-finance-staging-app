@@ -77,12 +77,12 @@ const subledgerOptions = ref([]);
         :disabled="isSaving"
       />
       <base-select
-        v-model="data.subledger_id"
+        v-model="data.subledger"
         label="Subledger"
         title="Subledger"
         placeholder="Select"
         :options="subledgerOptions"
-        :errors="errors.subledger_id"
+        :errors="errors.subledger"
         :disabled="isSaving"
       />
       <base-checkbox

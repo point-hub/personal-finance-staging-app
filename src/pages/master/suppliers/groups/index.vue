@@ -1,48 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { createMasterSupplierGroupApi } from '@/api/master/supplier-groups/create.api.ts';
-import { useAuthStore } from '@/stores/auth.store.ts';
-import { toast } from '@/toast';
-import { handleError } from '@/utils/api';
-import { newIdempotencyKey } from '@/utils/idempotency.ts';
-
 import CardBreadcrumbs from './card-breadcrumbs.vue';
-import CardForm from './card-form.vue';
 import CardTable from './card-table.vue';
-import { useForm } from './form';
-
-const authStore = useAuthStore();
 
 const cardTableRef = ref<InstanceType<typeof CardTable> | null>(null);
-const form = useForm();
-const isSaving = ref(false);
-const idempotencyKey = ref(newIdempotencyKey());
-
-const save = async () => {
-  try {
-    isSaving.value = true;
-    const response = await createMasterSupplierGroupApi(form.data, idempotencyKey.value);
-    if (response?.inserted_id) {
-      toast('Create success', { color: 'success' });
-      idempotencyKey.value = newIdempotencyKey();
-      cardTableRef.value?.resetPageAndFetch();
-    }
-  } catch (error) {
-    const errorResponse = handleError(error);
-    if (errorResponse.errors) {
-      form.setErrors(errorResponse.errors);
-    }
-    if (errorResponse.message) {
-      toast(errorResponse.message, {
-        lists: errorResponse.lists,
-        color: 'danger',
-      });
-    }
-  } finally {
-    isSaving.value = false;
-  }
-};
 </script>
 
 <template>
