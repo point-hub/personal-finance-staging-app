@@ -8,7 +8,9 @@ export interface IMasterChartOfAccount {
   name: string
   account_role?: string
   normal_balance: 'debit' | 'credit'
+  approval_status: 'pending' | 'approved' | 'rejected'
   is_postable: boolean
+  subledger?: string
   notes?: string
   is_archived: boolean
   created_at: string

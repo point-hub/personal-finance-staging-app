@@ -90,9 +90,13 @@ async function fetchGroups() {
   applySelection(groups.value);
 }
 
+const emit = defineEmits<{ select: [group?: IMasterChartOfAccountData] }>();
+
 function onSelect(selected: TreeNode) {
-  selectedId = String(selected.id);
+  const id = String(selected.id);
+  selectedId = selectedId === id ? undefined : id;
   applySelection(groups.value);
+  emit('select', selectedId ? accountsById.get(selectedId) : undefined);
 }
 
 /** Opens the create modal with the clicked group as the parent. */

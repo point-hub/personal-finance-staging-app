@@ -15,6 +15,8 @@ import { handleError } from '@/utils/api';
 
 import { MASTER_CHART_OF_ACCOUNTS_MODULE } from '../constants';
 
+const props = defineProps<{ group?: IMasterChartOfAccountData }>();
+
 /**
  * Setup table columns and visibility state using the useTableSetting composable.
  */
@@ -34,9 +36,9 @@ const {
   columns: {
     code: { label: 'Code', isVisible: true, isSelectable: false },
     name: { label: 'Name', isVisible: true, isSelectable: false },
-    normal_balance: { label: 'Normal Balance', isVisible: true, isSelectable: true },
-    account_role: { label: 'Account Role', isVisible: true, isSelectable: true },
-    subledger: { label: 'Subledger', isVisible: true, isSelectable: true },
+    normal_balance: { label: 'Normal Balance', isVisible: false, isSelectable: true },
+    account_role: { label: 'Account Role', isVisible: false, isSelectable: true },
+    subledger: { label: 'Subledger', isVisible: false, isSelectable: true },
     notes: { label: 'Notes', isVisible: false, isSelectable: true },
     approval_status: { label: 'Approval Status', isVisible: false, isSelectable: true },
     is_archived: { label: 'Archived', isVisible: false, isSelectable: true },
@@ -58,6 +60,9 @@ const {
 } = useTableFilter({
   initialFilter: {
     is_archived: 'false',
+    is_postable: 'true',
+    parent_id: '',
+    ancestors: '',
     normal_balance: '',
     account_role: '',
     subledger: '',
@@ -70,7 +75,7 @@ const {
     notes: '',
   },
   initialSortKeys: {
-    code: 0,
+    code: 1,
     name: 0,
     normal_balance: 0,
     account_role: 0,
@@ -79,6 +84,10 @@ const {
     notes: 0,
     is_archived: 0,
   },
+});
+
+watch(() => props.group?._id, async () => {
+  filter.ancestors = props.group?._id ?? '';
 });
 
 /**
@@ -301,8 +310,26 @@ watch(sort, async () => {
             <th v-if="columns['name']?.isVisible">
               <base-input v-model="search.name" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
             </th>
+            <th v-if="columns['normal_balance']?.isVisible">
+              <base-input v-model="search.normal_balance" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+            </th>
+            <th v-if="columns['account_role']?.isVisible">
+              <base-input v-model="search.account_role" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+            </th>
+            <th v-if="columns['subledger']?.isVisible">
+              <base-input v-model="search.subledger" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+            </th>
             <th v-if="columns['notes']?.isVisible">
               <base-input v-model="search.notes" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+            </th>
+            <th v-if="columns['approval_status']?.isVisible">
+              <choose-boolean
+                title="Approval Status"
+                v-model="filter.approval_status"
+                placeholder="Search..."
+                border="none"
+                paddingless
+              />
             </th>
             <th v-if="columns['is_archived']?.isVisible">
               <choose-boolean
@@ -374,7 +401,11 @@ watch(sort, async () => {
                 <router-link :to="`/master/chart-of-accounts/${masterChartOfAccount._id}`" class="text-blue">{{ masterChartOfAccount.code }}</router-link>
               </td>
               <td v-if="columns['name']?.isVisible">{{ masterChartOfAccount.name }}</td>
+              <td v-if="columns['normal_balance']?.isVisible">{{ masterChartOfAccount.normal_balance }}</td>
+              <td v-if="columns['account_role']?.isVisible">{{ masterChartOfAccount.account_role }}</td>
+              <td v-if="columns['subledger']?.isVisible">{{ masterChartOfAccount.subledger }}</td>
               <td v-if="columns['notes']?.isVisible">{{ masterChartOfAccount.notes }}</td>
+              <td v-if="columns['approval_status']?.isVisible">{{ masterChartOfAccount.approval_status }}</td>
               <td v-if="columns['is_archived']?.isVisible">
                 <base-badge v-if="masterChartOfAccount.is_archived" variant="filled" color="danger" class="font-bold">
                   <base-icon icon="i-fa-solid:box-archive" /> ARCHIVED

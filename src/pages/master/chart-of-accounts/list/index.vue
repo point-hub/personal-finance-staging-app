@@ -1,7 +1,13 @@
 <script setup lang="ts">
+import { ref } from 'vue';
+
+import type { IMasterChartOfAccountData } from '@/api/master/chart-of-accounts/get.api';
+
 import CardGroups from '../components/card-groups.vue';
 import CardBreadcrumbs from './card-breadcrumbs.vue';
 import CardTable from './card-table.vue';
+
+const selectedGroup = ref<IMasterChartOfAccountData>();
 </script>
 
 <template>
@@ -9,10 +15,10 @@ import CardTable from './card-table.vue';
     <card-breadcrumbs />
     <div class="flex flex-col lg:flex-row gap-2">
       <div class="lg:w-30% lg:shrink-0">
-        <card-groups />
+        <card-groups @select="selectedGroup = $event" />
       </div>
       <div class="flex-1 min-w-0">
-        <card-table />
+        <card-table :group="selectedGroup" />
       </div>
     </div>
   </div>
