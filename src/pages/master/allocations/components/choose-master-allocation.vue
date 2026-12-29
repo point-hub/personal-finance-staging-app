@@ -36,7 +36,7 @@ const isLoading = ref(false);
 
 const options = computed<IChooseMasterAllocationOption[]>(() =>
   masterAllocations.value.map((masterAllocation) => ({
-    label: masterAllocation.name,
+    label: masterAllocation.code + ' - ' + masterAllocation.name,
     value: masterAllocation._id,
   })),
 );

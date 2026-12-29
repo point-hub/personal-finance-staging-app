@@ -303,10 +303,10 @@ watch(sort, async () => {
               <base-input v-model="search.code" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
             </th>
             <th v-if="columns['contact']?.isVisible">
-              <choose-contacts v-model="filter.contact_id" title="Choose Contact" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+              <choose-contacts v-model="filter.contact_id" title="Choose Contacts" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
             </th>
             <th v-if="columns['cash_account']?.isVisible">
-              <choose-master-chart-of-account v-model="filter.cash_account_id" title="Choose Contact" placeholder="Search..." :readonly="isLoading" border="none" paddingless account_role="cash" />
+              <choose-master-chart-of-account v-model="filter.cash_account_id" title="Choose Master Chart of Accounts" placeholder="Search..." :readonly="isLoading" border="none" paddingless account_role="cash" />
             </th>
             <th v-if="columns['received']?.isVisible">
               <base-input v-model="filter.received" align="right" placeholder="Search..." :readonly="isLoading" border="none" paddingless />

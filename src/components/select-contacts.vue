@@ -39,10 +39,10 @@ const suppliers = ref<IMasterSupplierData[]>([]);
 const isLoading = ref(false);
 
 const toOptions = (
-  contacts: { _id: string; name: string }[],
+  contacts: { _id: string; code: string; name: string }[],
   type: ContactType,
 ): ISelectMasterContactOption[] =>
-  contacts.map(({ _id, name }) => ({ label: name, value: _id, type }));
+  contacts.map(({ _id, code, name }) => ({ label: code + ' - ' + name, value: _id, type }));
 
 // One list, sorted A-Z regardless of type
 const options = computed(() =>
