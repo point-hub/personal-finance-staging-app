@@ -113,8 +113,8 @@ onMounted(() => {
     };
     if (authStore.hasPermission('finance:cash-payments:module')) { financeMenu.submenu?.push({ name: 'Cash Payments', path: '/finance/cash-payments' }); }
     if (authStore.hasPermission('finance:bank-payments:module')) { financeMenu.submenu?.push({ name: 'Bank Payments', path: '/finance/bank-payments' }); }
-    if (authStore.hasPermission('finance:bank-report:module')) { financeMenu.submenu?.push({ name: 'Bank Report', path: '/finance/bank-report' }); }
     if (authStore.hasPermission('finance:cash-report:module')) { financeMenu.submenu?.push({ name: 'Cash Report', path: '/finance/cash-report' }); }
+    if (authStore.hasPermission('finance:bank-report:module')) { financeMenu.submenu?.push({ name: 'Bank Report', path: '/finance/bank-report' }); }
     if (authStore.hasPermission('finance:allocation-report:module')) { financeMenu.submenu?.push({ name: 'Allocation Report', path: '/finance/allocation-report' }); }
     // make:module sidebar:finance
     appMenu.value[0]?.menu?.push(financeMenu);

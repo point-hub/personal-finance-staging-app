@@ -11,9 +11,10 @@ import { handleError } from '@/utils/api';
 import { newIdempotencyKey } from '@/utils/idempotency.ts';
 
 import CardBreadcrumbs from './card-breadcrumbs.vue';
+import CardDetails from './card-details.vue';
 import CardForm from './card-form.vue';
 import CardNotes from './card-notes.vue';
-import { useForm } from './form';
+import { useForm } from './form.ts';
 
 const form = useForm();
 const route = useRoute();
@@ -26,11 +27,7 @@ onMounted(async () => {
     isLoading.value = true;
     const response = await findFinanceBankPaymentApi(route.params.id as string);
     if (response) {
-      form.setData({
-        code: response.code,
-        name: response.name,
-        notes: response.notes,
-      });
+      form.setData(response);
     }
   } catch (error) {
     const errorResponse = handleError(error);
@@ -76,8 +73,8 @@ const update = async () => {
     <card-breadcrumbs :identifier="form.data.code" />
 
     <card-form v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
+    <card-details v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
     <card-notes v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
-    <card-reason v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
     <div class="flex gap-2">
       <base-button class="flex-1" :is-loading="isSaving" color="primary" @click="update">Update</base-button>
     </div>

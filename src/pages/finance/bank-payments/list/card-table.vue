@@ -1,17 +1,21 @@
 <script setup lang="ts">
+import { numberFormat } from '@point-hub/js-utils';
 import { watchDebounced } from '@vueuse/core';
 import { onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { getFinanceBankPaymentsApi, type IFinanceBankPaymentData } from '@/api/finance/bank-payments/get.api';
-import ChooseBoolean from '@/components/choose-boolean.vue';
+import BaseDateRangePicker from '@/components/base-date-range-picker.vue';
+import ChooseContacts from '@/components/choose-contacts.vue';
 import TableSettingModal from '@/components/table-setting-modal.vue';
 import { useQueryParams } from '@/composables/use-query-params';
 import { useTableFilter } from '@/composables/use-table-filter';
 import { useTableSetting } from '@/composables/use-table-setting';
+import ChooseMasterChartOfAccount from '@/pages/master/chart-of-accounts/components/choose-master-chart-of-account.vue';
 import { useAuthStore } from '@/stores/auth.store';
 import { toast } from '@/toast';
 import { handleError } from '@/utils/api';
+import { formatDate } from '@/utils/date';
 
 import { FINANCE_BANK_PAYMENTS_MODULE } from '../constants';
 
@@ -32,10 +36,12 @@ const {
 } = useTableSetting({
   settingKey: FINANCE_BANK_PAYMENTS_MODULE.SETTING_KEY.LIST_TABLE,
   columns: {
-    code: { label: 'Code', isVisible: true, isSelectable: false },
-    name: { label: 'Name', isVisible: true, isSelectable: true },
-    notes: { label: 'Notes', isVisible: false, isSelectable: true },
-    is_archived: { label: 'Is Archived', isVisible: false, isSelectable: true },
+    date: { label: 'Date', isVisible: true, isSelectable: false },
+    code: { label: 'Code', isVisible: true, isSelectable: true },
+    contact: { label: 'Paid by / to', isVisible: true, isSelectable: true },
+    bank_account: { label: 'Bank Account', isVisible: true, isSelectable: true },
+    received: { label: 'Received', isVisible: true, isSelectable: true },
+    disbursed: { label: 'Disbursed', isVisible: true, isSelectable: true },
   },
 });
 
@@ -53,19 +59,27 @@ const {
   resetPagination,
 } = useTableFilter({
   initialFilter: {
-    is_archived: 'false',
+    created_at_from: '',
+    created_at_to: '',
+    contact_id: '',
+    bank_account_id: '',
   },
   initialSearch: {
     all: '',
+    date: '',
     code: '',
-    name: '',
-    notes: '',
+    contact: '',
+    bank_account: '',
+    received: '',
+    disbursed: '',
   },
   initialSortKeys: {
+    date: 0,
     code: 0,
-    name: 0,
-    notes: 0,
-    is_archived: 0,
+    contact: 0,
+    bank_account: 0,
+    received: 0,
+    disbursed: 0,
   },
 });
 
@@ -80,14 +94,20 @@ const authStore = useAuthStore();
 /**
  * Reactive references
  */
-const bankPayments = ref<IFinanceBankPaymentData[]>();
+const financeBankPayments = ref<IFinanceBankPaymentData[]>([]);
 const isInitialSetup = ref(true);
 const isLoading = ref(false);
+const expandedIds = ref<Set<string>>(new Set());
 
-/**
- * References for dynamic UI components like row menus.
- */
-const rowMenuRef = ref();
+const toggleExpand = (id: string) => {
+  const next = new Set(expandedIds.value);
+  if (next.has(id)) {
+    next.delete(id);
+  } else {
+    next.add(id);
+  }
+  expandedIds.value = next;
+};
 
 /**
  * Function triggered when pagination page changes.
@@ -96,7 +116,7 @@ const rowMenuRef = ref();
 const onPageUpdate = async () => {
   if (!isInitialSetup.value) {
     await getFinanceBankPayments(pagination.page);
-    await updateQueryParams({ 'page': pagination.page.toString() });
+    await updateQueryParams({ page: pagination.page.toString() });
   }
 };
 
@@ -111,22 +131,26 @@ const resetPageAndFetch = async () => {
 
 /**
  * Fetch data from API based on current filters, sorting, and pagination.
- * Manages loading state and error handling with user notifications.
  * @param page - Current page number to fetch (default 1)
  */
 const getFinanceBankPayments = async (page = 1) => {
   try {
     isLoading.value = true;
     const response = await getFinanceBankPaymentsApi({
-      filter,
+      filter: {
+        ...filter,
+        created_at_from: formatDate(filter.created_at_from, { boundary: 'start-of-day' }),
+        created_at_to: formatDate(filter.created_at_to, { boundary: 'end-of-day' }),
+      },
       search,
       sort: sortObjectToString(sort),
       page,
       page_size: pagination.page_size,
     });
-    bankPayments.value = response.data;
+    financeBankPayments.value = (response.data ?? []) as IFinanceBankPaymentData[];
     Object.assign(pagination, response.pagination);
   } catch (error) {
+    financeBankPayments.value = [];
     const errorResponse = handleError(error);
     if (errorResponse.message) {
       toast(errorResponse.message, {
@@ -146,15 +170,13 @@ const getFinanceBankPayments = async (page = 1) => {
 const onResetFilter = async () => {
   isInitialSetup.value = true;
 
-  // Clear all query params from URL
   await router.push({ query: undefined });
 
-  // Reset pagination, table settings, filter, and sort states
   resetPagination(pageSize.value.size);
   resetTableSetting();
   resetFilter();
+  expandedIds.value = new Set();
 
-  // Fetch data without any filters applied
   await getFinanceBankPayments();
 
   setTimeout(() => { isInitialSetup.value = false; }, 1000);
@@ -167,13 +189,10 @@ const onResetFilter = async () => {
 onMounted(async () => {
   isInitialSetup.value = true;
 
-  // Load saved table preferences from the API.
   await loadSetting().catch(() => {});
 
-  // Set initial page size from table setting
   pagination.page_size = pageSize.value.size;
 
-  // Apply query params from route to filter, sort, pagination, columns
   applyQueryParams({
     query: route.query,
     filter,
@@ -185,17 +204,11 @@ onMounted(async () => {
     columns,
   });
 
-  // Fetch initial data
   await getFinanceBankPayments(pagination.page);
 
   setTimeout(() => { isInitialSetup.value = false; }, 1000);
 });
 
-/**
- * Watcher for filter changes with debounce to reduce API calls.
- * Resets page to 1 and fetches data on filter change.
- * Skips if flagged to prevent API calls on initial setup or manual resets.
- */
 watchDebounced([filter, search], async () => {
   if (!isInitialSetup.value) {
     await updateQueryParams({ filter, search });
@@ -203,10 +216,6 @@ watchDebounced([filter, search], async () => {
   }
 }, { debounce: 500, maxWait: 1000 });
 
-/**
- * Watcher for page size changes.
- * Updates pagination and query params, then fetches data.
- */
 watch(pageSize, async () => {
   if (!isInitialSetup.value) {
     pagination.page_size = pageSize.value.size;
@@ -215,20 +224,12 @@ watch(pageSize, async () => {
   }
 });
 
-/**
- * Watcher for visible columns changes.
- * Updates query params to reflect visible columns.
- */
 watch(visibleColumns, async () => {
   if (!isInitialSetup.value) {
-    await updateQueryParams({ 'columns': visibleColumns.value });
+    await updateQueryParams({ columns: visibleColumns.value });
   }
 });
 
-/**
- * Watcher for sort state changes.
- * Updates query params and fetches data accordingly.
- */
 watch(sort, async () => {
   if (!isInitialSetup.value) {
     await updateQueryParams({ sort: sortObjectToString(sort) });
@@ -238,8 +239,8 @@ watch(sort, async () => {
 </script>
 
 <template>
-  <base-card title="Finance Bank Payment">
-    <div class="flex flex-col flex-col-reverse lg:flex-row gap-2 items-end lg:items-center justify-between mb-8">
+  <base-card title="Finance Bank Payments">
+    <div class="flex flex-col-reverse lg:flex-row gap-2 items-end lg:items-center justify-between mb-8">
       <div class="flex-1 w-full">
         <base-input v-model="search.all" placeholder="Search..." border="full" :readonly="isLoading">
           <template #prefix>
@@ -248,9 +249,14 @@ watch(sort, async () => {
         </base-input>
       </div>
       <div class="flex gap-1">
-        <router-link v-if="authStore.hasPermission('finance:bank-payments:create')" to="/finance/bank-payments/create">
+        <router-link v-if="authStore.hasPermission('finance:bank-payments:create')" to="/finance/bank-payments/create?type=pay">
           <base-button color="primary" shape="sharp" class="font-bold">
-            <base-icon class="i-lucide:square-plus" /> CREATE
+            <base-icon class="i-lucide:square-plus" /> PAY
+          </base-button>
+        </router-link>
+        <router-link v-if="authStore.hasPermission('finance:bank-payments:create')" to="/finance/bank-payments/create?type=receive">
+          <base-button color="primary" shape="sharp" class="font-bold">
+            <base-icon class="i-lucide:square-plus" /> RECEIVE
           </base-button>
         </router-link>
         <base-button color="info" @click="open()" :disabled="isLoading" class="font-bold">
@@ -264,10 +270,11 @@ watch(sort, async () => {
         <thead>
           <tr>
             <th class="w-1"></th>
-            <!-- Render visible column headers with sortable buttons -->
             <template v-for="(column, key) in columns">
               <th :key="key" v-if="columns[key]?.isVisible">
-                <div class="flex items-center gap-2 whitespace-nowrap">
+                <div
+                  class="flex items-center gap-2 whitespace-nowrap"
+                >
                   <base-button size="xs" class="p-0!" @click="toggleSort(key)">
                     <base-icon v-if="sort[key] === 0" icon="i-fa-solid:bars" class="h-3 w-3" />
                     <base-icon v-if="sort[key] === 1" icon="i-ph-bold:sort-ascending" />
@@ -279,33 +286,38 @@ watch(sort, async () => {
             </template>
           </tr>
 
-          <tr class="bg-slate-100 dark:bg-slate-700">
+          <tr class="bg-white dark:bg-slate-900 font-normal">
             <th class="w-1"></th>
 
-            <!-- Render filter inputs for visible columns -->
-            <th v-if="columns['code']?.isVisible">
-              <base-input v-model="search.code" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
-            </th>
-            <th v-if="columns['name']?.isVisible">
-              <base-input v-model="search.name" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
-            </th>
-            <th v-if="columns['notes']?.isVisible">
-              <base-input v-model="search.notes" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
-            </th>
-            <th v-if="columns['is_archived']?.isVisible">
-              <choose-boolean
-                title="Is Archived"
-                v-model="filter.is_archived"
+            <th v-if="columns['date']?.isVisible">
+              <base-date-range-picker
+                v-model:date_from="filter.created_at_from"
+                v-model:date_to="filter.created_at_to"
                 placeholder="Search..."
+                :readonly="isLoading"
                 border="none"
                 paddingless
               />
+            </th>
+            <th v-if="columns['code']?.isVisible">
+              <base-input v-model="search.code" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+            </th>
+            <th v-if="columns['contact']?.isVisible">
+              <choose-contacts v-model="filter.contact_id" title="Choose Contacts" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+            </th>
+            <th v-if="columns['bank_account']?.isVisible">
+              <choose-master-chart-of-account v-model="filter.bank_account_id" title="Choose Master Chart of Accounts" placeholder="Search..." :readonly="isLoading" border="none" paddingless account_role="bank" />
+            </th>
+            <th v-if="columns['received']?.isVisible">
+              <base-input v-model="filter.received" align="right" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+            </th>
+            <th v-if="columns['disbursed']?.isVisible">
+              <base-input v-model="filter.disbursed" align="right" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
             </th>
           </tr>
         </thead>
 
         <tbody>
-          <!-- Loading state with loader spanning all columns -->
           <tr v-if="isLoading">
             <td :colspan="countVisibleColumns + 1">
               <p class="w-full h-32 flex items-center justify-center gap-2 text-center text-xl">
@@ -314,8 +326,7 @@ watch(sort, async () => {
             </td>
           </tr>
 
-          <!-- Show data not found message if result is empty -->
-          <tr v-if="!isLoading && bankPayments?.length === 0 && route.query">
+          <tr v-if="!isLoading && financeBankPayments?.length === 0 && route.query">
             <td :colspan="countVisibleColumns + 1">
               <div class="w-full flex-col p-10 items-center justify-center gap-2 text-center">
                 <p class="text-xl">Data Not Found</p>
@@ -326,57 +337,77 @@ watch(sort, async () => {
             </td>
           </tr>
 
-          <!-- Render rows of financeBankPayment data when available -->
-          <template v-if="!isLoading && bankPayments && bankPayments.length > 0">
-            <tr v-for="(financeBankPayment, index) in bankPayments" :key="index">
-              <td>
-                <!-- Row action menu -->
-                <base-popover placement="bottom" ref="rowMenuRef">
-                  <base-button @click="rowMenuRef[index].toggle()">
-                    <base-icon class="text-md!" icon="i-fa-solid:ellipsis-vertical" />
-                  </base-button>
-                  <template #content>
-                    <base-card class="p-0! gap-0! -mt-2" shadow>
-                      <div class="flex flex-col">
-                        <router-link :to="`/finance/bank-payments/${financeBankPayment._id}`">
-                          <base-button variant="text" color="info" class="w-full py-1! px-3! m-0! flex gap-2! items-center justify-start text-left!">
-                            <base-icon icon="i-fa-light:book-open-cover" />
-                            <p class="flex-1">View</p>
-                          </base-button>
-                        </router-link>
-                        <base-divider orientation="vertical" class="my-0!" />
-                        <router-link v-if="authStore.hasPermission('finance:bank-payments:update')" :to="`/finance/bank-payments/${financeBankPayment._id}/edit`">
-                          <base-button variant="text" color="info" class="w-full py-1! px-3! m-0! flex gap-2! items-center justify-start text-left!">
-                            <base-icon icon="i-fa-light:file-pen" />
-                            <p class="flex-1">Edit</p>
-                          </base-button>
-                        </router-link>
-                      </div>
-                    </base-card>
-                  </template>
-                </base-popover>
-              </td>
+          <template v-if="!isLoading && financeBankPayments && financeBankPayments.length > 0">
+            <template v-for="financeBankPayment in financeBankPayments" :key="financeBankPayment._id">
+              <tr
+                class="border-t border-slate-300 dark:border-slate-600 text-sm"
+                :class="expandedIds.has(financeBankPayment._id)
+                  ? 'bg-blue-100 dark:bg-blue-950 font-semibold'
+                  : 'hover:bg-slate-100 dark:hover:bg-slate-800'"
+              >
+                <td class="whitespace-nowrap">
+                  <div class="flex items-center gap-1">
+                    <base-button
+                      size="xs"
+                      variant="text"
+                      class="p-1!"
+                      :disabled="!financeBankPayment.details?.length"
+                      @click="toggleExpand(financeBankPayment._id)"
+                    >
+                      <base-icon :icon="expandedIds.has(financeBankPayment._id) ? 'i-lucide:chevron-down' : 'i-lucide:chevron-right'" />
+                    </base-button>
+                  </div>
+                </td>
 
-              <!-- FinanceBankPayments fields rendered conditionally based on column visibility -->
-              <td v-if="columns['code']?.isVisible">
-                <router-link :to="`/finance/bank-payments/${financeBankPayment._id}`" class="text-blue">{{ financeBankPayment.code }}</router-link>
-              </td>
-              <td v-if="columns['name']?.isVisible">{{ financeBankPayment.name }}</td>
-              <td v-if="columns['notes']?.isVisible">{{ financeBankPayment.notes }}</td>
-              <td v-if="columns['is_archived']?.isVisible">
-                <base-badge v-if="financeBankPayment.is_archived" variant="filled" color="danger" class="font-bold">
-                  <base-icon icon="i-fa-solid:box-archive" /> ARCHIVED
-                </base-badge>
-                <base-badge v-else variant="filled" color="success" class="font-bold">
-                  <base-icon icon="i-fa-solid:box-check" /> ACTIVE
-                </base-badge>
-              </td>
-            </tr>
+                <td v-if="columns['date']?.isVisible" class="whitespace-nowrap tabular-nums">
+                  {{ financeBankPayment.date }}
+                </td>
+                <td v-if="columns['code']?.isVisible" class="whitespace-nowrap font-mono">
+                  <router-link :to="`/finance/bank-payments/${financeBankPayment._id}`" class="text-blue">
+                    {{ financeBankPayment.code }}
+                  </router-link>
+                </td>
+                <td v-if="columns['contact']?.isVisible" class="whitespace-nowrap">
+                  {{ financeBankPayment.contact?.code }} - {{ financeBankPayment.contact?.name }}
+                </td>
+                <td v-if="columns['bank_account']?.isVisible" class="whitespace-nowrap">
+                  {{ financeBankPayment.bank_account?.code }} - {{ financeBankPayment.bank_account?.name }}
+                </td>
+                <td v-if="columns['received']?.isVisible" class="tabular-nums whitespace-nowrap text-emerald-700 dark:text-emerald-400">
+                  {{ numberFormat(financeBankPayment.received) }}
+                </td>
+                <td v-if="columns['disbursed']?.isVisible" class="tabular-nums whitespace-nowrap text-red-700 dark:text-red-400">
+                  {{ numberFormat(financeBankPayment.disbursed) }}
+                </td>
+              </tr>
+
+              <tr v-if="expandedIds.has(financeBankPayment._id) && financeBankPayment.details?.length">
+                <td :colspan="countVisibleColumns + 1" class="pt-1 pb-5 pr-3 pl-10 bg-blue-50 dark:bg-slate-900">
+                  <table class="w-full text-sm border-l-4 border-blue-500 bg-white dark:bg-slate-800">
+                    <thead class="text-slate-600 dark:text-slate-300 border-b border-slate-300 dark:border-slate-600">
+                      <tr>
+                        <th class="px-4 py-2 text-left">Account</th>
+                        <th class="px-4 py-2 text-left">Allocation</th>
+                        <th class="px-4 py-2 text-left">Description</th>
+                        <th class="px-4 py-2 text-right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                      <tr v-for="(detail, dIndex) in financeBankPayment.details" :key="dIndex">
+                        <td class="px-4 py-2.5 whitespace-nowrap">{{ detail.account?.code }} - {{ detail.account?.name }}</td>
+                        <td class="px-4 py-2.5 whitespace-nowrap">{{ detail.allocation?.code }} - {{ detail.allocation?.name }}</td>
+                        <td class="px-4 py-2.5">{{ detail.description }}</td>
+                        <td class="px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{{ numberFormat(detail.amount ?? 0) }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+            </template>
           </template>
         </tbody>
       </base-table>
 
-      <!-- Pagination component with two-way binding to pagination.page -->
       <base-pagination
         v-if="!isLoading"
         v-model="pagination.page"
@@ -387,7 +418,6 @@ watch(sort, async () => {
     </div>
   </base-card>
 
-  <!-- Table Setting modal -->
   <table-setting-modal
     :is-open="isOpen"
     :columns="columns"
