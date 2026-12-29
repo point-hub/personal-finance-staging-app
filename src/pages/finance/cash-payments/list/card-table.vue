@@ -14,60 +14,19 @@ import { handleError } from '@/utils/api';
 
 import { FINANCE_CASH_PAYMENTS_MODULE } from '../constants';
 
+type Named = string | { code?: string, name?: string };
+
 interface ICashPaymentDetail {
-  account: string
-  description: string
-  value: number
+  account?: Named
+  allocation?: Named
+  description?: string
+  amount?: number
 }
 
-type CashPaymentRow = IFinanceCashPaymentData & {
+type CashPaymentRow = Omit<IFinanceCashPaymentData, 'details' | 'cash_account'> & {
   details?: ICashPaymentDetail[]
-}
-
-/**
- * Example data for local preview / fallback when API is empty or unavailable.
- */
-const EXAMPLE_CASH_PAYMENTS: CashPaymentRow[] = [
-  {
-    _id: 'cp-001',
-    date: '2026-12-28',
-    code: 'CASH/PAY/26120001',
-    contact: 'PT Sumber Makmur',
-    cash_account: '11101 - Kas',
-    received: 0,
-    disbursed: 18500000,
-    details: [
-      { account: '2101 - Accounts Payable', description: 'Settlement Invoice INV/2026/1142', value: 15000000 },
-      { account: '5204 - Freight Expense', description: 'Surabaya-Sidoarjo delivery surcharge', value: 3475000 },
-      { account: '5301 - Bank Admin Fee', description: 'Interbank transfer fee', value: 25000 },
-    ],
-  },
-  {
-    _id: 'cp-002',
-    date: '2026-12-27',
-    code: 'CASH/RCV/26120002',
-    contact: 'CV Bintang Timur',
-    cash_account: '11101 - Kas',
-    received: 9250000,
-    disbursed: 0,
-    details: [
-      { account: '1102 - Accounts Receivable', description: 'Partial payment INV/2026/1098', value: 7500000 },
-      { account: '4101 - Sales Revenue', description: 'Spot cash order green bean sample', value: 1750000 },
-    ],
-  },
-  {
-    _id: 'cp-003',
-    date: '2026-12-26',
-    code: 'CASH/PAY/26120003',
-    contact: 'PT Karya Logistik',
-    cash_account: '11101 - Kas',
-    received: 0,
-    disbursed: 4800000,
-    details: [
-      { account: '5204 - Freight Expense', description: 'Warehouse pickup trip #19', value: 4800000 },
-    ],
-  },
-];
+  cash_account?: Named
+};
 
 /**
  * Setup table columns and visibility state using the useTableSetting composable.
@@ -139,11 +98,10 @@ const authStore = useAuthStore();
 /**
  * Reactive references
  */
-const cashPayments = ref<CashPaymentRow[]>(EXAMPLE_CASH_PAYMENTS);
-const isUsingExampleData = ref(true);
+const financeCashPayments = ref<CashPaymentRow[]>([]);
 const isInitialSetup = ref(true);
 const isLoading = ref(false);
-const expandedIds = ref<Set<string>>(new Set([]));
+const expandedIds = ref<Set<string>>(new Set());
 
 const toggleExpand = (id: string) => {
   const next = new Set(expandedIds.value);
@@ -155,20 +113,11 @@ const toggleExpand = (id: string) => {
   expandedIds.value = next;
 };
 
-const formatCurrency = (value: number | string | undefined) => {
-  if (value === undefined || value === null || value === '') return '-';
-  const num = typeof value === 'number' ? value : Number(value);
-  if (Number.isNaN(num)) return String(value);
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(num);
-};
-
-const sumDetails = (details: ICashPaymentDetail[] | undefined) => {
-  if (!details?.length) return 0;
-  return details.reduce((acc, item) => acc + (Number(item.value) || 0), 0);
+/** Show a name whether the API sends text or an object */
+const toLabel = (value?: Named) => {
+  if (!value) return '-';
+  if (typeof value === 'string') return value;
+  return [value.code, value.name].filter(Boolean).join(' - ') || '-';
 };
 
 /**
@@ -193,7 +142,6 @@ const resetPageAndFetch = async () => {
 
 /**
  * Fetch data from API based on current filters, sorting, and pagination.
- * Falls back to EXAMPLE_CASH_PAYMENTS if the API returns no rows or errors.
  * @param page - Current page number to fetch (default 1)
  */
 const getFinanceCashPayments = async (page = 1) => {
@@ -206,18 +154,10 @@ const getFinanceCashPayments = async (page = 1) => {
       page,
       page_size: pagination.page_size,
     });
-    const rows = (response.data ?? []) as CashPaymentRow[];
-    if (rows.length > 0) {
-      cashPayments.value = rows;
-      isUsingExampleData.value = false;
-    } else {
-      cashPayments.value = EXAMPLE_CASH_PAYMENTS;
-      isUsingExampleData.value = true;
-    }
+    financeCashPayments.value = (response.data ?? []) as CashPaymentRow[];
     Object.assign(pagination, response.pagination);
   } catch (error) {
-    cashPayments.value = EXAMPLE_CASH_PAYMENTS;
-    isUsingExampleData.value = true;
+    financeCashPayments.value = [];
     const errorResponse = handleError(error);
     if (errorResponse.message) {
       toast(errorResponse.message, {
@@ -242,7 +182,7 @@ const onResetFilter = async () => {
   resetPagination(pageSize.value.size);
   resetTableSetting();
   resetFilter();
-  expandedIds.value = new Set(['cp-001']);
+  expandedIds.value = new Set();
 
   await getFinanceCashPayments();
 
@@ -341,7 +281,6 @@ watch(sort, async () => {
               <th :key="key" v-if="columns[key]?.isVisible">
                 <div
                   class="flex items-center gap-2 whitespace-nowrap"
-                  :class="key === 'received' || key === 'disbursed' ? 'justify-end' : 'justify-start'"
                 >
                   <base-button size="xs" class="p-0!" @click="toggleSort(key)">
                     <base-icon v-if="sort[key] === 0" icon="i-fa-solid:bars" class="h-3 w-3" />
@@ -370,10 +309,10 @@ watch(sort, async () => {
               <base-input v-model="search.cash_account" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
             </th>
             <th v-if="columns['received']?.isVisible">
-              <base-input v-model="search.received" placeholder="Search..." :readonly="isLoading" border="none" paddingless align="right" />
+              <base-input v-model="search.received" align="right" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
             </th>
             <th v-if="columns['disbursed']?.isVisible">
-              <base-input v-model="search.disbursed" placeholder="Search..." :readonly="isLoading" border="none" paddingless  />
+              <base-input v-model="search.disbursed" align="right" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
             </th>
           </tr>
         </thead>
@@ -387,7 +326,7 @@ watch(sort, async () => {
             </td>
           </tr>
 
-          <tr v-if="!isLoading && cashPayments?.length === 0 && route.query">
+          <tr v-if="!isLoading && financeCashPayments?.length === 0 && route.query">
             <td :colspan="countVisibleColumns + 1">
               <div class="w-full flex-col p-10 items-center justify-center gap-2 text-center">
                 <p class="text-xl">Data Not Found</p>
@@ -398,8 +337,8 @@ watch(sort, async () => {
             </td>
           </tr>
 
-          <template v-if="!isLoading && cashPayments && cashPayments.length > 0">
-            <template v-for="(financeCashPayment, index) in cashPayments" :key="financeCashPayment._id">
+          <template v-if="!isLoading && financeCashPayments && financeCashPayments.length > 0">
+            <template v-for="financeCashPayment in financeCashPayments" :key="financeCashPayment._id">
               <tr
                 class="border-t border-slate-300 dark:border-slate-600 text-sm"
                 :class="expandedIds.has(financeCashPayment._id)
@@ -421,24 +360,24 @@ watch(sort, async () => {
                 </td>
 
                 <td v-if="columns['date']?.isVisible" class="whitespace-nowrap tabular-nums">
-                  <router-link :to="`/finance/cash-payments/${financeCashPayment._id}`" class="text-blue">
-                    {{ financeCashPayment.date }}
-                  </router-link>
+                  {{ financeCashPayment.date }}
                 </td>
                 <td v-if="columns['code']?.isVisible" class="whitespace-nowrap font-mono">
-                  {{ financeCashPayment.code }}
+                  <router-link :to="`/finance/cash-payments/${financeCashPayment._id}`" class="text-blue">
+                    {{ financeCashPayment.code }}
+                  </router-link>
                 </td>
                 <td v-if="columns['contact']?.isVisible">
-                  {{ financeCashPayment.contact }}
+                  {{ toLabel(financeCashPayment.contact) }}
                 </td>
                 <td v-if="columns['cash_account']?.isVisible">
-                  {{ financeCashPayment.cash_account }}
+                  {{ toLabel(financeCashPayment.cash_account) }}
                 </td>
-                <td v-if="columns['received']?.isVisible" class="text-right tabular-nums whitespace-nowrap text-emerald-700 dark:text-emerald-400">
-                  {{ financeCashPayment.received ? formatCurrency(financeCashPayment.received) : '-' }}
+                <td v-if="columns['received']?.isVisible" class="tabular-nums whitespace-nowrap text-emerald-700 dark:text-emerald-400">
+                  {{ financeCashPayment.received }}
                 </td>
-                <td v-if="columns['disbursed']?.isVisible" class="text-right tabular-nums whitespace-nowrap text-red-700 dark:text-red-400">
-                  {{ financeCashPayment.disbursed ? formatCurrency(financeCashPayment.disbursed) : '-' }}
+                <td v-if="columns['disbursed']?.isVisible" class="tabular-nums whitespace-nowrap text-red-700 dark:text-red-400">
+                  {{ financeCashPayment.total }}
                 </td>
               </tr>
 
@@ -455,10 +394,10 @@ watch(sort, async () => {
                     </thead>
                     <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
                       <tr v-for="(detail, dIndex) in financeCashPayment.details" :key="dIndex">
-                        <td class="px-4 py-2.5 whitespace-nowrap">{{ detail.account }}</td>
-                        <td class="px-4 py-2.5">Allocation Lorem ipsum dolor sit amet</td>
+                        <td class="px-4 py-2.5 whitespace-nowrap">{{ toLabel(detail.account) }}</td>
+                        <td class="px-4 py-2.5">{{ toLabel(detail.allocation) }}</td>
                         <td class="px-4 py-2.5">{{ detail.description }}</td>
-                        <td class="px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{{ formatCurrency(detail.value) }}</td>
+                        <td class="px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{{ detail.amount }}</td>
                       </tr>
                     </tbody>
                   </table>

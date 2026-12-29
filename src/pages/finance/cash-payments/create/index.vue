@@ -81,8 +81,6 @@ const save = async () => {
     <card-breadcrumbs />
     <card-form v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
     <card-details v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
-    <pre><code>{{ form.data }}</code></pre>
-    <pre><code>{{ form.errors }}</code></pre>
     <card-notes v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
     <div class="flex gap-2">
       <base-button class="flex-1" color="primary" :is-loading="isSaving" :disabled="!isReady || isSaving" @click="save">
