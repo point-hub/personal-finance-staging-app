@@ -39,8 +39,8 @@ const showError = (error: unknown) => {
 };
 
 onMounted(async () => {
-  const counterName = COUNTER_NAMES[String(route.query.type)];
-  if (!counterName) {
+  const paymentType = COUNTER_NAMES[String(route.query.type)];
+  if (!paymentType) {
     await router.replace('/finance/cash-payments');
     return;
   }
@@ -48,7 +48,7 @@ onMounted(async () => {
   form.data.date = formatDate(new Date());
 
   try {
-    const counter = await findByNameCounterApi(counterName);
+    const counter = await findByNameCounterApi(paymentType);
     form.data.code = counter.value;
     isReady.value = true;
   } catch (error) {
@@ -61,11 +61,7 @@ const save = async () => {
 
   try {
     isSaving.value = true;
-    // leave out rows the user never filled in
-    const details = form.data.details.filter(
-      row => row.account || row.allocation || row.description || row.amount !== null,
-    );
-    const response = await createFinanceCashPaymentApi({ ...form.data, details }, idempotencyKey);
+    const response = await createFinanceCashPaymentApi(form.data, idempotencyKey);
     if (!response?.inserted_id) {
       toast('Create failed', { color: 'danger' });
       return;
@@ -85,6 +81,8 @@ const save = async () => {
     <card-breadcrumbs />
     <card-form v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
     <card-details v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
+    <pre><code>{{ form.data }}</code></pre>
+    <pre><code>{{ form.errors }}</code></pre>
     <card-notes v-model:data="form.data" v-model:errors="form.errors" v-model:is-saving="isSaving" />
     <div class="flex gap-2">
       <base-button class="flex-1" color="primary" :is-loading="isSaving" :disabled="!isReady || isSaving" @click="save">

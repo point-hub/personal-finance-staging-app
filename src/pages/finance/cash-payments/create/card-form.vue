@@ -15,8 +15,10 @@ const errors = defineModel<Partial<IFormError>>('errors', { required: true });
 <template>
   <base-card title="Finance Cash Payment">
     <div class="flex flex-col gap-4 my-5">
-      <select-contacts layout="horizontal" label="Paid To" v-model="data.cash_account_id" @select="(selected) => { data.contact_type = selected?.type }" :errors="errors.cash_account_id" :disabled="isSaving" />
-      <select-master-chart-of-account layout="horizontal" label="Source Account" v-model="data.cash_account_id" @select="(selected: any) => { data.contact_type = selected?.type }" :errors="errors.cash_account_id" :disabled="isSaving" account_role="cash" />
+      <base-datepicker layout="horizontal" label="Date" v-model="data.date" :errors="errors.date" :disabled="isSaving" />
+      <base-input layout="horizontal" label="Code" v-model="data.code" :errors="errors.code" disabled />
+      <select-contacts layout="horizontal" label="Paid To" v-model="data.contact_id" @select="(selected) => { data.contact_type = selected?.type }" :errors="errors.contact_id" :disabled="isSaving" />
+      <select-master-chart-of-account layout="horizontal" label="Source Account" v-model="data.cash_account_id" :errors="errors.cash_account_id" :disabled="isSaving" account_role="cash" />
     </div>
   </base-card>
 </template>

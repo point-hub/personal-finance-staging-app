@@ -1,12 +1,6 @@
 import { reactive } from 'vue';
 
-export interface IPaymentDetail {
-  id: string
-  account_id: string | null
-  allocation_id: string | null
-  description: string
-  amount: number | null
-}
+import type { IFinanceCashPaymentDetail } from '@/api/finance/cash-payments/types';
 
 export interface IForm {
   date?: string
@@ -14,8 +8,9 @@ export interface IForm {
   contact_id?: string
   contact_type?: string
   cash_account_id?: string
+  total?: number
   notes?: string
-  details: IPaymentDetail[]
+  details: IFinanceCashPaymentDetail[]
 }
 
 export type IFormError = Record<keyof IForm, string[]>;
@@ -26,6 +21,7 @@ const createDefaultForm = (): { [K in keyof Required<IForm>]: IForm[K] } => ({
   contact_id: undefined,
   contact_type: undefined,
   cash_account_id: undefined,
+  total: undefined,
   notes: undefined,
   details: [],
 });
@@ -36,6 +32,7 @@ const createDefaultFormError = (): IFormError => ({
   contact_id: [],
   contact_type: [],
   cash_account_id: [],
+  total: [],
   notes: [],
   details: [],
 });
@@ -56,7 +53,22 @@ export function useForm() {
 
   /** Show errors from the server. Missing fields reset to []. */
   const setErrors = (source: Partial<IFormError> = {}) => {
-    Object.assign(errors, createDefaultFormError(), source);
+    // Object.assign(errors, createDefaultFormError(), source);
+    Object.keys(errors)
+      .filter(key => key.startsWith('details.'))
+      .forEach(key => delete errors[key as keyof IFormError]);
+
+    const cleaned = Object.fromEntries(
+      Object.entries(source as Record<string, string[] | undefined>).map(([key, messages]) => [
+        key,
+        (messages ?? []).map(message => message
+          .replace(`The ${key} field`, 'This field')
+          .replace(`The ${key}`, 'This field')),
+      ]),
+    );
+
+    Object.assign(errors, createDefaultFormError(), cleaned);
+
   };
 
   const clearErrors = () => setErrors();

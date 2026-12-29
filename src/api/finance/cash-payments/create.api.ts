@@ -1,12 +1,12 @@
 import { apiRequest } from '@/utils/api';
 
-import type { IFinanceCashPayment } from './types';
+import type { ICreateFinanceCashPayment } from './types';
 
 export interface IResponse {
   inserted_id: string
 }
 
-export type IPayload = Partial<IFinanceCashPayment>
+export type IPayload = Partial<ICreateFinanceCashPayment>
 
 export const createFinanceCashPaymentApi = async (payload: IPayload, idempotencyKey: string): Promise<IResponse> => {
   const response = await apiRequest.post('/v1/finance/cash-payments', payload, {

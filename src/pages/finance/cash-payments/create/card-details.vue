@@ -1,36 +1,47 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { onMounted, watch } from 'vue';
 
 import ChooseMasterAllocation from '@/pages/master/allocations/components/choose-master-allocation.vue';
 import ChooseMasterChartOfAccount from '@/pages/master/chart-of-accounts/components/choose-master-chart-of-account.vue';
+import { generateToken } from '@/utils/token';
 
-import { type IForm, type IFormError, type IPaymentDetail } from './form';
+import { type IForm, type IFormError } from './form';
 
 const data = defineModel<IForm>('data', { required: true });
 const errors = defineModel<IFormError>('errors', { required: true });
 const isSaving = defineModel<boolean>('isSaving', { default: false });
 
-const total = computed(() =>
-  data.value.details.reduce((sum, row) => sum + (row.amount ?? 0), 0),
+watch(
+  () => data.value.details.reduce((sum, row) => sum + (row.amount ?? 0), 0),
+  (total) => { data.value.total = total; },
+  { immediate: true },
 );
 
 const addRow = () => {
   data.value.details.push({
-    id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    row_id: generateToken(),
     account_id: null,
     allocation_id: null,
     description: '',
-    amount: null,
+    amount: 0,
   });
 };
 
-const removeRow = (id: string) => {
-  data.value.details = data.value.details.filter(row => row.id !== id);
+/* Row errors are keyed by position, so they are stale once a row is removed */
+const clearRowErrors = () => {
+  Object.keys(errors.value)
+    .filter(key => key.startsWith('details.'))
+    .forEach(key => delete errors.value[key as keyof IFormError]);
 };
 
-const setAmount = (row: IPaymentDetail, value: string | number) => {
-  row.amount = value === '' ? null : Number(value);
+const removeRow = (rowId: string) => {
+  data.value.details = data.value.details.filter(row => row.row_id !== rowId);
+  clearRowErrors();
 };
+
+onMounted(() => {
+  if (!data.value.details.length) addRow();
+});
 </script>
 
 <template>
@@ -48,25 +59,21 @@ const setAmount = (row: IPaymentDetail, value: string | number) => {
         </thead>
 
         <tbody>
-          <tr v-for="row in data.details" :key="row.id">
+          <tr v-for="(row, index) in data.details" :key="row.row_id" class="align-top">
             <td>
-              <choose-master-chart-of-account v-model="data.cash_account_id" @select="(selected: any) => { data.contact_type = selected?.type }" :errors="errors.cash_account_id" :disabled="isSaving" />
+              <choose-master-chart-of-account v-model="row.account_id" v-model:errors="errors[`details.${index}.account_id`]" :disabled="isSaving" />
             </td>
             <td>
-              <choose-master-allocation v-model="data.cash_account_id" @select="(selected: any) => { data.contact_type = selected?.type }" :errors="errors.cash_account_id" :disabled="isSaving" />
+              <choose-master-allocation v-model="row.allocation_id" v-model:errors="errors[`details.${index}.allocation_id`]" :disabled="isSaving" />
             </td>
             <td>
-              <base-input v-model="row.description" :readonly="isSaving" placeholder="Description" />
+              <base-input v-model="row.description" v-model:errors="errors[`details.${index}.description`]" :readonly="isSaving" placeholder="Description" />
             </td>
             <td>
-              <base-input-number
-                align="right"
-                :readonly="isSaving"
-                v-model="row.amount"
-              />
+              <base-input-number v-model="row.amount" v-model:errors="errors[`details.${index}.amount`]" align="right" :readonly="isSaving" />
             </td>
             <td>
-              <base-button type="button" variant="text" color="danger" aria-label="Remove row" :disabled="isSaving" @click="removeRow(row.id)">
+              <base-button type="button" variant="text" color="danger" aria-label="Remove row" :disabled="isSaving" @click="removeRow(row.row_id)">
                 <base-icon icon="i-fa-solid:trash" />
               </base-button>
             </td>
@@ -83,13 +90,7 @@ const setAmount = (row: IPaymentDetail, value: string | number) => {
           <tr class="font-bold">
             <td colspan="3" class="text-right">Total</td>
             <td class="text-right tabular-nums whitespace-nowrap">
-              <base-input-number
-                align="right"
-                placeholder="0"
-                :readonly="isSaving"
-                :model-value="total"
-                disabled
-              />
+              <base-input-number align="right" :model-value="data.total" disabled />
             </td>
             <td></td>
           </tr>
@@ -98,7 +99,7 @@ const setAmount = (row: IPaymentDetail, value: string | number) => {
 
       <div>
         <base-button type="button" color="primary" size="xs" :disabled="isSaving" @click="addRow">
-          <base-icon icon="i-lucide:square-plus" /> Add row
+          <base-icon icon="i-lucide:square-plus" /> ADD
         </base-button>
       </div>
     </div>
