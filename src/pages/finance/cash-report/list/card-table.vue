@@ -334,7 +334,7 @@ const totals = computed(() => {
               <choose-master-chart-of-account v-model="filter.cash_account_id" title="Choose Master Chart of Accounts" placeholder="Search..." :readonly="isLoading" border="none" paddingless account_role="cash" />
             </th>
             <th v-if="columns['account']?.isVisible">
-              <choose-master-chart-of-account v-model="filter.account_id" title="Choose Master Chart of Accounts" placeholder="Search..." :readonly="isLoading" border="none" paddingless account_role="cash" />
+              <choose-master-chart-of-account v-model="filter.account_id" title="Choose Master Chart of Accounts" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
             </th>
             <th v-if="columns['description']?.isVisible">
               <base-input v-model="filter.description" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
@@ -386,7 +386,7 @@ const totals = computed(() => {
                 <td v-if="columns['cash_account']?.isVisible" class="whitespace-nowrap">
                   {{ financeCashPayment.cash_account?.code }} - {{ financeCashPayment.cash_account?.name }}
                 </td>
-                <td v-if="columns['cash_account']?.isVisible" class="whitespace-nowrap">
+                <td v-if="columns['account']?.isVisible" class="whitespace-nowrap">
                   {{ detail.account?.code }} - {{ detail.account?.name }}
                 </td>
                 <td v-if="columns['description']?.isVisible" class="whitespace-nowrap">
