@@ -1,23 +1,49 @@
 import { reactive } from 'vue';
 
+import type { IFinanceCashPaymentDetail } from '@/api/finance/cash-payments/types';
+
 export interface IForm {
+  type?: string
+  date?: string
   code?: string
-  name?: string
+  contact_id?: string
+  contact_type?: string
+  cash_account_id?: string
+  received?: number
+  disbursed?: number
   notes?: string
+  details: IFinanceCashPaymentDetail[]
 }
 
-export type IFormError = Record<keyof IForm, string[]>;
+export type DetailErrorKey = `details.${number}.${keyof IFinanceCashPaymentDetail}`;
 
-const createDefaultForm = (): { [K in keyof Required<IForm>]: IForm[K] | undefined } => ({
+export type IFormError = Record<keyof IForm, string[]> &
+  Partial<Record<DetailErrorKey, string[]>>;
+
+const createDefaultForm = (): { [K in keyof Required<IForm>]: IForm[K] } => ({
+  type: undefined,
+  date: undefined,
   code: undefined,
-  name: undefined,
+  contact_id: undefined,
+  contact_type: undefined,
+  cash_account_id: undefined,
+  received: undefined,
+  disbursed: undefined,
   notes: undefined,
+  details: [],
 });
 
 const createDefaultFormError = (): IFormError => ({
+  type: [],
+  date: [],
   code: [],
-  name: [],
+  contact_id: [],
+  contact_type: [],
+  cash_account_id: [],
+  received: [],
+  disbursed: [],
   notes: [],
+  details: [],
 });
 
 export function useForm() {
@@ -31,7 +57,22 @@ export function useForm() {
 
   /** Show errors from the server. Missing fields reset to []. */
   const setErrors = (source: Partial<IFormError> = {}) => {
-    Object.assign(errors, createDefaultFormError(), source);
+    (Object.keys(errors) as (keyof IFormError)[])
+      .filter(key => key.startsWith('details.'))
+      .forEach((key) => {
+        delete errors[key];
+      });
+
+    const cleaned = Object.fromEntries(
+      Object.entries(source).map(([key, messages]) => [
+        key,
+        (messages ?? []).map(message => message
+          .replace(`The ${key} field`, 'This field')
+          .replace(`The ${key}`, 'This field')),
+      ]),
+    ) as Partial<IFormError>;
+
+    Object.assign(errors, createDefaultFormError(), cleaned);
   };
 
   const clearErrors = () => setErrors();

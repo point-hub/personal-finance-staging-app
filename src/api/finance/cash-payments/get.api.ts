@@ -10,6 +10,18 @@ export type IFinanceCashPaymentData = Omit<IFinanceCashPayment,
 > & {
   created_by?: IAuthUser
   updated_by?: IAuthUser
+  contact?: {
+    type: string
+    _id: string
+    code: string
+    name: string
+  }
+  cash_account?: {
+    type: string
+    _id: string
+    code: string
+    name: string
+  }
 }
 
 export interface IResponse {

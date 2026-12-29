@@ -13,15 +13,21 @@ const isSaving = defineModel<boolean>('isSaving', { default: false });
 
 watch(
   () => data.value.details.reduce((sum, row) => sum + (row.amount ?? 0), 0),
-  (total) => { data.value.total = total; },
+  (total) => {
+    if (data.value.type === 'pay') {
+      data.value.disbursed = total;
+    } else if (data.value.type === 'receive') {
+      data.value.received = total;
+    }
+  },
   { immediate: true },
 );
 
 const addRow = () => {
   data.value.details.push({
     row_id: generateToken(),
-    account_id: null,
-    allocation_id: null,
+    account_id: '',
+    allocation_id: '',
     description: '',
     amount: 0,
   });
@@ -70,7 +76,7 @@ onMounted(() => {
               <base-input v-model="row.description" v-model:errors="errors[`details.${index}.description`]" :readonly="isSaving" placeholder="Description" />
             </td>
             <td>
-              <base-input-number v-model="row.amount" v-model:errors="errors[`details.${index}.amount`]" align="right" :readonly="isSaving" />
+              <base-input-number v-model="row.amount" v-model:errors="errors[`details.${index}.amount`]" align="right" :readonly="isSaving" allow-negative />
             </td>
             <td>
               <base-button type="button" variant="text" color="danger" aria-label="Remove row" :disabled="isSaving" @click="removeRow(row.row_id)">
@@ -88,9 +94,10 @@ onMounted(() => {
 
         <tfoot>
           <tr class="font-bold">
-            <td colspan="3" class="text-right">Total</td>
+            <td colspan="3" class="text-right">TOTAL AMOUNT</td>
             <td class="text-right tabular-nums whitespace-nowrap">
-              <base-input-number align="right" :model-value="data.total" disabled />
+              <base-input-number v-if="data.type === 'pay'" align="right" :model-value="data.disbursed" :errors="errors.disbursed" disabled allow-negative />
+              <base-input-number v-if="data.type === 'receive'" align="right" :model-value="data.received" :errors="errors.received" disabled allow-negative />
             </td>
             <td></td>
           </tr>

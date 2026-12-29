@@ -10,6 +10,7 @@ import { handleError } from '@/utils/api';
 
 import CardActions from '../components/card-actions.vue';
 import CardBreadcrumbs from './card-breadcrumbs.vue';
+import CardDetails from './card-details.vue';
 import CardForm from './card-form.vue';
 import CardNotes from './card-notes.vue';
 
@@ -60,6 +61,7 @@ const onRestored = async () => {
     </base-card>
     <template v-else>
       <card-form v-model:data="form" />
+      <card-details v-model:data="form" />
       <card-notes v-model:data="form" />
     </template>
   </app-container>

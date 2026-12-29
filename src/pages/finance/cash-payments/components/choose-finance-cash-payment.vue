@@ -36,7 +36,7 @@ const isLoading = ref(false);
 
 const options = computed<IChooseFinanceCashPaymentOption[]>(() =>
   financeCashPayments.value.map((financeCashPayment) => ({
-    label: financeCashPayment.name,
+    label: financeCashPayment.code,
     value: financeCashPayment._id,
   })),
 );

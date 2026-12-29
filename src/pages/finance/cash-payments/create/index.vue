@@ -45,6 +45,7 @@ onMounted(async () => {
     return;
   }
 
+  form.data.type = route.query.type?.toString();
   form.data.date = formatDate(new Date());
 
   try {

@@ -1,32 +1,23 @@
 <script setup lang="ts">
+import { numberFormat } from '@point-hub/js-utils';
 import { watchDebounced } from '@vueuse/core';
 import { onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { getFinanceCashPaymentsApi, type IFinanceCashPaymentData } from '@/api/finance/cash-payments/get.api';
+import BaseDateRangePicker from '@/components/base-date-range-picker.vue';
+import ChooseContacts from '@/components/choose-contacts.vue';
 import TableSettingModal from '@/components/table-setting-modal.vue';
 import { useQueryParams } from '@/composables/use-query-params';
 import { useTableFilter } from '@/composables/use-table-filter';
 import { useTableSetting } from '@/composables/use-table-setting';
+import ChooseMasterChartOfAccount from '@/pages/master/chart-of-accounts/components/choose-master-chart-of-account.vue';
 import { useAuthStore } from '@/stores/auth.store';
 import { toast } from '@/toast';
 import { handleError } from '@/utils/api';
+import { formatDate } from '@/utils/date';
 
 import { FINANCE_CASH_PAYMENTS_MODULE } from '../constants';
-
-type Named = string | { code?: string, name?: string };
-
-interface ICashPaymentDetail {
-  account?: Named
-  allocation?: Named
-  description?: string
-  amount?: number
-}
-
-type CashPaymentRow = Omit<IFinanceCashPaymentData, 'details' | 'cash_account'> & {
-  details?: ICashPaymentDetail[]
-  cash_account?: Named
-};
 
 /**
  * Setup table columns and visibility state using the useTableSetting composable.
@@ -67,7 +58,12 @@ const {
   pagination,
   resetPagination,
 } = useTableFilter({
-  initialFilter: {},
+  initialFilter: {
+    created_at_from: '',
+    created_at_to: '',
+    contact_id: '',
+    cash_account_id: '',
+  },
   initialSearch: {
     all: '',
     date: '',
@@ -98,7 +94,7 @@ const authStore = useAuthStore();
 /**
  * Reactive references
  */
-const financeCashPayments = ref<CashPaymentRow[]>([]);
+const financeCashPayments = ref<IFinanceCashPaymentData[]>([]);
 const isInitialSetup = ref(true);
 const isLoading = ref(false);
 const expandedIds = ref<Set<string>>(new Set());
@@ -111,13 +107,6 @@ const toggleExpand = (id: string) => {
     next.add(id);
   }
   expandedIds.value = next;
-};
-
-/** Show a name whether the API sends text or an object */
-const toLabel = (value?: Named) => {
-  if (!value) return '-';
-  if (typeof value === 'string') return value;
-  return [value.code, value.name].filter(Boolean).join(' - ') || '-';
 };
 
 /**
@@ -148,13 +137,17 @@ const getFinanceCashPayments = async (page = 1) => {
   try {
     isLoading.value = true;
     const response = await getFinanceCashPaymentsApi({
-      filter,
+      filter: {
+        ...filter,
+        created_at_from: formatDate(filter.created_at_from, { boundary: 'start-of-day' }),
+        created_at_to: formatDate(filter.created_at_to, { boundary: 'end-of-day' }),
+      },
       search,
       sort: sortObjectToString(sort),
       page,
       page_size: pagination.page_size,
     });
-    financeCashPayments.value = (response.data ?? []) as CashPaymentRow[];
+    financeCashPayments.value = (response.data ?? []) as IFinanceCashPaymentData[];
     Object.assign(pagination, response.pagination);
   } catch (error) {
     financeCashPayments.value = [];
@@ -246,7 +239,7 @@ watch(sort, async () => {
 </script>
 
 <template>
-  <base-card title="Finance Cash Payment">
+  <base-card title="Finance Cash Payments">
     <div class="flex flex-col-reverse lg:flex-row gap-2 items-end lg:items-center justify-between mb-8">
       <div class="flex-1 w-full">
         <base-input v-model="search.all" placeholder="Search..." border="full" :readonly="isLoading">
@@ -297,22 +290,29 @@ watch(sort, async () => {
             <th class="w-1"></th>
 
             <th v-if="columns['date']?.isVisible">
-              <base-input v-model="search.date" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+              <base-date-range-picker
+                v-model:date_from="filter.created_at_from"
+                v-model:date_to="filter.created_at_to"
+                placeholder="Search..."
+                :readonly="isLoading"
+                border="none"
+                paddingless
+              />
             </th>
             <th v-if="columns['code']?.isVisible">
               <base-input v-model="search.code" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
             </th>
             <th v-if="columns['contact']?.isVisible">
-              <base-input v-model="search.contact" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+              <choose-contacts v-model="filter.contact_id" title="Choose Contact" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
             </th>
             <th v-if="columns['cash_account']?.isVisible">
-              <base-input v-model="search.cash_account" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+              <choose-master-chart-of-account v-model="filter.cash_account_id" title="Choose Contact" placeholder="Search..." :readonly="isLoading" border="none" paddingless account_role="cash" />
             </th>
             <th v-if="columns['received']?.isVisible">
-              <base-input v-model="search.received" align="right" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+              <base-input v-model="filter.received" align="right" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
             </th>
             <th v-if="columns['disbursed']?.isVisible">
-              <base-input v-model="search.disbursed" align="right" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
+              <base-input v-model="filter.disbursed" align="right" placeholder="Search..." :readonly="isLoading" border="none" paddingless />
             </th>
           </tr>
         </thead>
@@ -367,17 +367,17 @@ watch(sort, async () => {
                     {{ financeCashPayment.code }}
                   </router-link>
                 </td>
-                <td v-if="columns['contact']?.isVisible">
-                  {{ toLabel(financeCashPayment.contact) }}
+                <td v-if="columns['contact']?.isVisible" class="whitespace-nowrap">
+                  {{ financeCashPayment.contact?.code }} - {{ financeCashPayment.contact?.name }}
                 </td>
-                <td v-if="columns['cash_account']?.isVisible">
-                  {{ toLabel(financeCashPayment.cash_account) }}
+                <td v-if="columns['cash_account']?.isVisible" class="whitespace-nowrap">
+                  {{ financeCashPayment.cash_account?.code }} - {{ financeCashPayment.cash_account?.name }}
                 </td>
                 <td v-if="columns['received']?.isVisible" class="tabular-nums whitespace-nowrap text-emerald-700 dark:text-emerald-400">
-                  {{ financeCashPayment.received }}
+                  {{ numberFormat(financeCashPayment.received) }}
                 </td>
                 <td v-if="columns['disbursed']?.isVisible" class="tabular-nums whitespace-nowrap text-red-700 dark:text-red-400">
-                  {{ financeCashPayment.total }}
+                  {{ numberFormat(financeCashPayment.disbursed) }}
                 </td>
               </tr>
 
@@ -394,10 +394,10 @@ watch(sort, async () => {
                     </thead>
                     <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
                       <tr v-for="(detail, dIndex) in financeCashPayment.details" :key="dIndex">
-                        <td class="px-4 py-2.5 whitespace-nowrap">{{ toLabel(detail.account) }}</td>
-                        <td class="px-4 py-2.5">{{ toLabel(detail.allocation) }}</td>
+                        <td class="px-4 py-2.5 whitespace-nowrap">{{ detail.account?.code }} - {{ detail.account?.name }}</td>
+                        <td class="px-4 py-2.5 whitespace-nowrap">{{ detail.allocation?.code }} - {{ detail.allocation?.name }}</td>
                         <td class="px-4 py-2.5">{{ detail.description }}</td>
-                        <td class="px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{{ detail.amount }}</td>
+                        <td class="px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{{ numberFormat(detail.amount ?? 0) }}</td>
                       </tr>
                     </tbody>
                   </table>

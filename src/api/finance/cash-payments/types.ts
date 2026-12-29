@@ -1,20 +1,43 @@
 export interface IFinanceCashPaymentDetail {
   row_id: string
-  account_id: string | null
-  allocation_id: string | null
-  description: string
-  amount: number | null
+  account_id?: string
+  account?: {
+    _id: string
+    code: string
+    name: string
+  }
+  allocation_id?: string
+  allocation?: {
+    _id: string
+    code: string
+    name: string
+  }
+  description?: string
+  amount?: number
 }
 
 export interface IFinanceCashPayment {
   _id: string
+  type: string
   date: string
   code: string
   contact_id: string
   contact_type: string
+  contact?: {
+    type: string
+    _id: string
+    code: string
+    name: string
+  }
   cash_account_id: string
-  total: number
-  details: IFinanceCashPaymentDetail
+  cash_account?: {
+    _id: string
+    code: string
+    name: string
+  }
+  received: number
+  disbursed: number
+  details: IFinanceCashPaymentDetail[]
   notes?: string
   is_archived: boolean
   created_at: string
@@ -29,7 +52,8 @@ export interface ICreateFinanceCashPayment {
   contact_id: string
   contact_type: string
   cash_account_id: string
-  total: number
+  received: number
+  disbursed: number
   notes: string
-  details: IFinanceCashPaymentDetail
+  details: IFinanceCashPaymentDetail[]
 }
