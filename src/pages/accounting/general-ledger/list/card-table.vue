@@ -62,7 +62,7 @@ const {
     form: { label: 'Form', isVisible: true, isSelectable: true },
     description: { label: 'Description', isVisible: true, isSelectable: true },
     account: { label: 'Account', isVisible: true, isSelectable: true },
-    ref_account: { label: 'Reference Account', isVisible: true, isSelectable: true },
+    ref_account: { label: 'Offset Account', isVisible: true, isSelectable: true },
     debit: { label: 'Debit', isVisible: true, isSelectable: true },
     credit: { label: 'Credit', isVisible: true, isSelectable: true },
     balance: { label: 'Balance', isVisible: true, isSelectable: true },

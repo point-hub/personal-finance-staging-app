@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import SelectContacts from '@/components/select-contacts.vue';
+import SelectMasterChartOfAccount from '@/pages/master/chart-of-accounts/components/select-master-chart-of-account.vue';
+
 import { type IForm, type IFormError } from './form';
 
 defineProps<{
@@ -12,8 +15,8 @@ const errors = defineModel<Partial<IFormError>>('errors', { required: true });
 <template>
   <base-card title="Finance Cash Payment">
     <div class="flex flex-col gap-4 my-5">
-      <base-input layout="horizontal" label="Code" required v-model="data.code" :errors="errors.code" :disabled="isSaving" />
-      <base-input layout="horizontal" label="Name" required v-model="data.name" :errors="errors.name" :disabled="isSaving" />
+      <select-contacts layout="horizontal" label="Paid To" v-model="data.cash_account_id" @select="(selected) => { data.contact_type = selected?.type }" :errors="errors.cash_account_id" :disabled="isSaving" />
+      <select-master-chart-of-account layout="horizontal" label="Source Account" v-model="data.cash_account_id" @select="(selected: any) => { data.contact_type = selected?.type }" :errors="errors.cash_account_id" :disabled="isSaving" account_role="cash" />
     </div>
   </base-card>
 </template>

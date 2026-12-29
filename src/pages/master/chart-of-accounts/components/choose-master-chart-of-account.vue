@@ -13,14 +13,17 @@ export interface IChooseMasterChartOfAccountOption {
   value: string;
 }
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   disabled?: boolean;
   readonly?: boolean;
   border?: string;
   placeholder?: string;
+  account_role?: string;
   paddingless?: boolean;
+  is_postable?: boolean;
 }>(), {
   placeholder: 'Select',
+  is_postable: true,
 });
 
 const emit = defineEmits<{
@@ -36,7 +39,7 @@ const isLoading = ref(false);
 
 const options = computed<IChooseMasterChartOfAccountOption[]>(() =>
   masterChartOfAccounts.value.map((masterChartOfAccount) => ({
-    label: masterChartOfAccount.name,
+    label: `${masterChartOfAccount.code} - ${masterChartOfAccount.name}`,
     value: masterChartOfAccount._id,
   })),
 );
@@ -51,11 +54,16 @@ const fetchMasterChartOfAccounts = async () => {
 
     const response = await getMasterChartOfAccountsApi(
       {
-        search: {
-          name: search.value,
+        filter: {
+          is_postable: props.is_postable,
+          account_role: props.account_role,
         },
+        search: {
+          label: search.value,
+        },
+        sort: 'code',
         page: 1,
-        page_size: 100,
+        page_size: 10,
       },
       signal,
     );
@@ -92,11 +100,10 @@ watchDebounced(
   <base-choosen
     v-model="model"
     v-model:search="search"
-    title="Master ChartOfAccounts"
+    title="Master Chart of Accounts"
     :placeholder="placeholder"
     :options="options"
     :errors="errors"
-    :disabled="disabled || isLoading"
     :readonly="readonly"
     :paddingless="paddingless"
     :border="border"
