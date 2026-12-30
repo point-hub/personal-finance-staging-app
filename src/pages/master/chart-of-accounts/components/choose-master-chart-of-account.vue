@@ -1,7 +1,7 @@
 
 <script setup lang="ts">
 import { watchDebounced } from '@vueuse/core';
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { getMasterChartOfAccountsApi, type IMasterChartOfAccountData } from '@/api/master/chart-of-accounts/get.api';
 import { useAbortController } from '@/composables/use-abort-controller';
@@ -46,7 +46,7 @@ const options = computed<IChooseMasterChartOfAccountOption[]>(() =>
 
 const { create } = useAbortController();
 
-const fetchMasterChartOfAccounts = async () => {
+const fetchMasterChartOfAccounts = async (_id?: string) => {
   const signal = create();
 
   try {
@@ -55,6 +55,7 @@ const fetchMasterChartOfAccounts = async () => {
     const response = await getMasterChartOfAccountsApi(
       {
         filter: {
+          _id,
           is_postable: props.is_postable,
           account_role: props.account_role,
         },
@@ -84,7 +85,24 @@ const fetchMasterChartOfAccounts = async () => {
   }
 };
 
-onMounted(fetchMasterChartOfAccounts);
+/** Ensures the initial options are loaded only once. */
+let hasLoadedInitialOptions = false;
+
+/**
+ * If the model already has an ID (edit mode), only that account is fetched.
+ * Otherwise, the default list is fetched.
+ */
+watch(
+  model,
+  async (_id) => {
+    if (hasLoadedInitialOptions) return;
+    hasLoadedInitialOptions = true;
+
+    if (_id) await fetchMasterChartOfAccounts(_id);
+    else await fetchMasterChartOfAccounts();
+  },
+  { immediate: true },
+);
 
 watchDebounced(
   search,
@@ -104,6 +122,7 @@ watchDebounced(
     :placeholder="placeholder"
     :options="options"
     :errors="errors"
+    :disabled="disabled"
     :readonly="readonly"
     :paddingless="paddingless"
     :border="border"

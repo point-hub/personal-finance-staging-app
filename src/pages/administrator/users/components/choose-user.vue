@@ -1,7 +1,7 @@
 
 <script setup lang="ts">
 import { watchDebounced } from '@vueuse/core';
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { getUsersApi, type IUserData } from '@/api/administrator/users/get.api';
 import { useAbortController } from '@/composables/use-abort-controller';
@@ -43,7 +43,7 @@ const options = computed<IChooseUserOption[]>(() =>
 
 const { create } = useAbortController();
 
-const fetchUsers = async () => {
+const fetchUsers = async (_id?: string) => {
   const signal = create();
 
   try {
@@ -51,11 +51,14 @@ const fetchUsers = async () => {
 
     const response = await getUsersApi(
       {
+        filter: {
+          _id,
+        },
         search: {
           name: search.value,
         },
         page: 1,
-        page_size: 100,
+        page_size: 10,
       },
       signal,
     );
@@ -76,7 +79,24 @@ const fetchUsers = async () => {
   }
 };
 
-onMounted(fetchUsers);
+/** Ensures the initial options are loaded only once. */
+let hasLoadedInitialOptions = false;
+
+/**
+ * If the model already has an ID (edit mode), only that account is fetched.
+ * Otherwise, the default list is fetched.
+ */
+watch(
+  model,
+  async (_id) => {
+    if (hasLoadedInitialOptions) return;
+    hasLoadedInitialOptions = true;
+
+    if (_id) await fetchUsers(_id);
+    else await fetchUsers();
+  },
+  { immediate: true },
+);
 
 watchDebounced(
   search,
@@ -96,7 +116,7 @@ watchDebounced(
     :placeholder="placeholder"
     :options="options"
     :errors="errors"
-    :disabled="disabled || isLoading"
+    :disabled="disabled"
     :readonly="readonly"
     :paddingless="paddingless"
     :border="border"

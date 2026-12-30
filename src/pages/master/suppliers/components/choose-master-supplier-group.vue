@@ -1,7 +1,7 @@
 
 <script setup lang="ts">
 import { watchDebounced } from '@vueuse/core';
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { getMasterSupplierGroupsApi, type IMasterSupplierGroupData } from '@/api/master/supplier-groups/get.api';
 import { useAbortController } from '@/composables/use-abort-controller';
@@ -43,7 +43,7 @@ const options = computed<IChooseMasterSupplierGroupOption[]>(() =>
 
 const { create } = useAbortController();
 
-const fetchMasterSuppliers = async () => {
+const fetchMasterSupplierGroups = async (_id?: string) => {
   const signal = create();
 
   try {
@@ -51,11 +51,14 @@ const fetchMasterSuppliers = async () => {
 
     const response = await getMasterSupplierGroupsApi(
       {
+        filter: {
+          _id,
+        },
         search: {
           name: search.value,
         },
         page: 1,
-        page_size: 100,
+        page_size: 10,
       },
       signal,
     );
@@ -76,11 +79,28 @@ const fetchMasterSuppliers = async () => {
   }
 };
 
-onMounted(fetchMasterSuppliers);
+/** Ensures the initial options are loaded only once. */
+let hasLoadedInitialOptions = false;
+
+/**
+ * If the model already has an ID (edit mode), only that account is fetched.
+ * Otherwise, the default list is fetched.
+ */
+watch(
+  model,
+  async (_id) => {
+    if (hasLoadedInitialOptions) return;
+    hasLoadedInitialOptions = true;
+
+    if (_id) await fetchMasterSupplierGroups(_id);
+    else await fetchMasterSupplierGroups();
+  },
+  { immediate: true },
+);
 
 watchDebounced(
   search,
-  () => fetchMasterSuppliers(),
+  () => fetchMasterSupplierGroups(),
   {
     debounce: 500,
     maxWait: 1000,
@@ -96,6 +116,7 @@ watchDebounced(
     :placeholder="placeholder"
     :options="options"
     :errors="errors"
+    :disabled="disabled"
     :readonly="readonly"
     :paddingless="paddingless"
     :border="border"

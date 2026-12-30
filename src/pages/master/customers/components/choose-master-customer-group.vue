@@ -1,7 +1,7 @@
 
 <script setup lang="ts">
 import { watchDebounced } from '@vueuse/core';
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { getMasterCustomerGroupsApi, type IMasterCustomerGroupData } from '@/api/master/customer-groups/get.api';
 import { useAbortController } from '@/composables/use-abort-controller';
@@ -43,7 +43,7 @@ const options = computed<IChooseMasterCustomerGroupOption[]>(() =>
 
 const { create } = useAbortController();
 
-const fetchMasterCustomers = async () => {
+const fetchMasterCustomerGroups = async (_id?: string) => {
   const signal = create();
 
   try {
@@ -51,11 +51,14 @@ const fetchMasterCustomers = async () => {
 
     const response = await getMasterCustomerGroupsApi(
       {
+        filter: {
+          _id,
+        },
         search: {
           name: search.value,
         },
         page: 1,
-        page_size: 100,
+        page_size: 10,
       },
       signal,
     );
@@ -76,11 +79,28 @@ const fetchMasterCustomers = async () => {
   }
 };
 
-onMounted(fetchMasterCustomers);
+/** Ensures the initial options are loaded only once. */
+let hasLoadedInitialOptions = false;
+
+/**
+ * If the model already has an ID (edit mode), only that account is fetched.
+ * Otherwise, the default list is fetched.
+ */
+watch(
+  model,
+  async (_id) => {
+    if (hasLoadedInitialOptions) return;
+    hasLoadedInitialOptions = true;
+
+    if (_id) await fetchMasterCustomerGroups(_id);
+    else await fetchMasterCustomerGroups();
+  },
+  { immediate: true },
+);
 
 watchDebounced(
   search,
-  () => fetchMasterCustomers(),
+  () => fetchMasterCustomerGroups(),
   {
     debounce: 500,
     maxWait: 1000,

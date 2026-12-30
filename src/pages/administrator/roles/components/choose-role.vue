@@ -1,7 +1,7 @@
 
 <script setup lang="ts">
 import { watchDebounced } from '@vueuse/core';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
 import { getRolesApi, type IRoleData } from '@/api/administrator/roles/get.api';
 import { useAbortController } from '@/composables/use-abort-controller';
@@ -43,7 +43,7 @@ const options = computed<IChooseRoleOption[]>(() =>
 
 const { create } = useAbortController();
 
-const fetchRoles = async () => {
+const fetchRoles = async (_id?: string) => {
   const signal = create();
 
   try {
@@ -51,11 +51,14 @@ const fetchRoles = async () => {
 
     const response = await getRolesApi(
       {
+        filter: {
+          _id,
+        },
         search: {
           name: search.value,
         },
         page: 1,
-        page_size: 100,
+        page_size: 10,
       },
       signal,
     );
@@ -76,7 +79,24 @@ const fetchRoles = async () => {
   }
 };
 
-onMounted(fetchRoles);
+/** Ensures the initial options are loaded only once. */
+let hasLoadedInitialOptions = false;
+
+/**
+ * If the model already has an ID (edit mode), only that account is fetched.
+ * Otherwise, the default list is fetched.
+ */
+watch(
+  model,
+  async (_id) => {
+    if (hasLoadedInitialOptions) return;
+    hasLoadedInitialOptions = true;
+
+    if (_id) await fetchRoles(_id);
+    else await fetchRoles();
+  },
+  { immediate: true },
+);
 
 watchDebounced(
   search,
@@ -96,7 +116,7 @@ watchDebounced(
     :placeholder="placeholder"
     :options="options"
     :errors="errors"
-    :disabled="disabled || isLoading"
+    :disabled="disabled"
     :readonly="readonly"
     :paddingless="paddingless"
     :border="border"

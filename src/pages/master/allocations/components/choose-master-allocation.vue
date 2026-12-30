@@ -1,7 +1,7 @@
 
 <script setup lang="ts">
 import { watchDebounced } from '@vueuse/core';
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { getMasterAllocationsApi, type IMasterAllocationData } from '@/api/master/allocations/get.api';
 import { useAbortController } from '@/composables/use-abort-controller';
@@ -43,7 +43,7 @@ const options = computed<IChooseMasterAllocationOption[]>(() =>
 
 const { create } = useAbortController();
 
-const fetchMasterAllocations = async () => {
+const fetchMasterAllocations = async (_id?: string) => {
   const signal = create();
 
   try {
@@ -51,11 +51,14 @@ const fetchMasterAllocations = async () => {
 
     const response = await getMasterAllocationsApi(
       {
+        filter: {
+          _id,
+        },
         search: {
           name: search.value,
         },
         page: 1,
-        page_size: 100,
+        page_size: 10,
       },
       signal,
     );
@@ -76,7 +79,24 @@ const fetchMasterAllocations = async () => {
   }
 };
 
-onMounted(fetchMasterAllocations);
+/** Ensures the initial options are loaded only once. */
+let hasLoadedInitialOptions = false;
+
+/**
+ * If the model already has an ID (edit mode), only that account is fetched.
+ * Otherwise, the default list is fetched.
+ */
+watch(
+  model,
+  async (id) => {
+    if (hasLoadedInitialOptions) return;
+    hasLoadedInitialOptions = true;
+
+    if (id) await fetchMasterAllocations(id);
+    else await fetchMasterAllocations();
+  },
+  { immediate: true },
+);
 
 watchDebounced(
   search,
@@ -96,7 +116,7 @@ watchDebounced(
     :placeholder="placeholder"
     :options="options"
     :errors="errors"
-    :disabled="disabled || isLoading"
+    :disabled="disabled"
     :readonly="readonly"
     :paddingless="paddingless"
     :border="border"
