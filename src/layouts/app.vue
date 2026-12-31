@@ -125,6 +125,7 @@ onMounted(() => {
       submenu: [] as Array<{ name: string; path: string }>,
     };
     if (authStore.hasPermission('accounting:general-ledger:module')) { accountingMenu.submenu?.push({ name: 'General Ledger', path: '/accounting/general-ledger' }); }
+    if (authStore.hasPermission('accounting:journals:module')) { accountingMenu.submenu?.push({ name: 'Journals', path: '/accounting/journals' }); }
     // make:module sidebar:accounting
     appMenu.value[0]?.menu?.push(accountingMenu);
   }

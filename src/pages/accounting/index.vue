@@ -21,6 +21,9 @@ onMounted(() => {
   if (authStore.hasPermissions(['accounting:general-ledger:module'])) {
     menus.value.push({ name: 'General Ledger', path: '/accounting/general-ledger', icon: 'i-fa-light:notebook' });
   }
+  if (authStore.hasPermissions(['accounting:journals:module'])) {
+    menus.value.push({ name: 'Journals', path: '/accounting/journals', icon: 'i-fa-solid:books' });
+  }
   // make:module menus
 });
 </script>

@@ -8,6 +8,7 @@ import type { MASTER_ALLOCATIONS_MODULE } from '@/pages/master/allocations/const
 import type { MASTER_CHART_OF_ACCOUNTS_MODULE } from '@/pages/master/chart-of-accounts/constants';
 import type { MASTER_CUSTOMERS_MODULE } from '@/pages/master/customers/constants';
 import type { MASTER_SUPPLIERS_MODULE } from '@/pages/master/suppliers/constants';
+import type { ACCOUNTING_JOURNALS_MODULE } from '@/pages/accounting/journals/constants';
 // make:module imports
 
 export interface ITableSetting {
@@ -20,6 +21,7 @@ type IModuleSetting<T> = {
 };
 
 export type ISettingValues =
+  & IModuleSetting<typeof ACCOUNTING_JOURNALS_MODULE.SETTING_KEY>
   // make:module settings
   & IModuleSetting<typeof MASTER_CUSTOMERS_MODULE.SETTING_KEY>
   & IModuleSetting<typeof MASTER_SUPPLIERS_MODULE.SETTING_KEY>

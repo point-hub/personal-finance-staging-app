@@ -118,9 +118,9 @@ const typeBadgeClass = (type: ContactType) =>
     <template #option="{ option }">
       <div class="w-full">
         <div class="flex items-center gap-3">
-          <base-icon icon="i-fa-duotone:user" class="shrink-0 text-blue-900 w-3 h-3" />
+          <base-icon icon="i-fa-duotone:user" class="shrink-0 w-3 h-3 text-blue-900 dark:text-blue-300" />
 
-          <div class="min-w-0 flex-1 text-sm font-semibold text-gray-900">
+          <div class="min-w-0 flex-1 text-sm font-semibold text-gray-900 dark:text-slate-100">
             {{ option.label }}
           </div>
 
@@ -135,7 +135,7 @@ const typeBadgeClass = (type: ContactType) =>
     </template>
 
     <template #empty="{ search }">
-      <div class="px-4 py-6 text-center text-sm text-gray-500">
+      <div class="px-4 py-6 text-center text-sm text-gray-500 dark:text-slate-400">
         Contact not found "{{ search }}".
       </div>
     </template>
